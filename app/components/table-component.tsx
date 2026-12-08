@@ -1,7 +1,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type React from "react";
-import { Button, Card, Chip, Label, ListBox, Pagination, SearchField, Select, Spinner, Table } from "@heroui/react";
+import { Button, Card, Chip, Label, ListBox, Pagination, SearchField, Select, Table } from "@heroui/react";
 import { IconChevronsRight, IconChevronsLeft, IconX } from '@tabler/icons-react';
 
 import ActionDropdown from "~/components/action-dropdown";
@@ -10,7 +10,7 @@ import { TableExportMenu } from "~/components/export-menu";
 import type { ExportColumn } from "~/lib/export/table-export";
 import { dummyManageReports, dummyUserTabs } from "~/data/dummy-data";
 
-const ITEMS_PER_PAGE = 7;
+const ITEMS_PER_PAGE = 10;
 const PAGE_WINDOW = 5;
 
 type RowValue = string | number;
@@ -235,7 +235,6 @@ export default function TableComponent({
         <div className="flex items-center justify-between gap-3 mx-5">
           <div className="flex items-center gap-2 flex-1 min-w-0">
             <h1 className="text-xl font-semibold shrink-0">{tableSectionTitle}</h1>
-            {loading ? <Spinner size="sm" /> : null}
 
             {multiSelectFilters.map((filter) => {
               const selected = getSelection(filter.key);

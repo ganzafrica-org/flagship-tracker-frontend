@@ -117,7 +117,9 @@ function FlagshipStatusTable({
                 <td className="px-3 py-2.5 whitespace-normal break-words text-(--foreground)">
                   {flagship.progressSummary?.trim() || ""}
                 </td>
-                <td className="px-3 py-2.5" />
+                <td className="px-3 py-2.5 whitespace-normal break-words text-(--foreground)">
+                  {flagship.actionToBeDone?.trim() || ""}
+                </td>
               </tr>
             );
           })}

@@ -117,6 +117,8 @@ export interface FlagshipSummaryRow {
   jobsTarget2026: number | null;
   /** Latest jobs_created target_programme from mv_flagship_kpis. */
   jobsTargetProgramme: number | null;
+  /** Latest flagship_kpi notes for indicator action_to_be_done. */
+  actionToBeDone: string | null;
 }
 
 export const flagshipSummaryQueryOptions = queryOptions({

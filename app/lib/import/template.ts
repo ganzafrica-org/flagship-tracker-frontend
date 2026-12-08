@@ -121,7 +121,7 @@ function dataValidation(column: ImportColumn, listRange: string | null) {
 export async function buildTemplateWorkbook(sheets: TemplateSheet[], lists: ListColumn[]): Promise<Blob> {
   const { default: excelJs } = await import("exceljs");
   const wb = new excelJs.Workbook();
-  wb.creator = "Flagship Tracker";
+  wb.creator = "Youth in Agribusiness Tracker";
 
   const listRange = (key: string | undefined): string | null => {
     if (key === undefined) return null;

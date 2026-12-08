@@ -6,5 +6,12 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function AdminFlagshipIndividualsPage() {
-  return <IndividualsList empty readOnly />;
+  return (
+    <IndividualsList
+      inFlagshipsOnly
+      addPath="/admin/flagship/individuals/add"
+      updatePath="/admin/flagship/individuals/update"
+      hideDownload
+    />
+  );
 }

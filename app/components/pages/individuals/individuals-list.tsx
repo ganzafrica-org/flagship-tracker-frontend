@@ -78,6 +78,8 @@ interface IndividualsListProps {
   showDraftTab?: boolean;
   /** Flagship module: same screens, with no rows and no charts. Youth Profiles holds the data. */
   empty?: boolean;
+  /** Flagship module: only people linked to a flagship. */
+  inFlagshipsOnly?: boolean;
   /** Youth Profiles dashboard: the overview only, without the list tab. */
   overviewOnly?: boolean;
 }
@@ -244,6 +246,7 @@ export default function IndividualsList({
   hideDownload = false,
   showDraftTab = false,
   empty = false,
+  inFlagshipsOnly = false,
   overviewOnly = false,
 }: IndividualsListProps) {
   const navigate = useNavigate();
@@ -279,9 +282,10 @@ export default function IndividualsList({
     ...individualsQueryOptions,
     enabled: needsIndividualRows,
   });
-  // Flagship Individuals reuses this screen. A disabled query still returns the
-  // Youth Profiles cache, so the Flagship list must ignore that data.
-  const individuals = empty ? [] : loadedIndividuals;
+  // Flagship Individuals shows only people linked to a flagship. Youth Profiles keeps everyone.
+  const individuals = (empty ? [] : loadedIndividuals).filter(
+    (ind) => !inFlagshipsOnly || (ind.flagshipNames ?? []).length > 0,
+  );
 
   const setLocationFilters = useCallback(
     (next: { province?: string; district?: string }) => {
@@ -480,11 +484,12 @@ export default function IndividualsList({
     if (locationFiltered) return "No individuals found for the selected location";
     if (selectedValueChain) return "No individuals found for the selected value chain";
     if (selectedFlagship !== "all") return "No individuals found for the selected flagship";
+    if (inFlagshipsOnly) return "No individuals in flagships yet";
     if (viewMode === "outside") return "No youth outside flagships";
     if (viewMode === "inside") return "No youth in flagships";
     if (selectedYouthStatus !== "all") return `No ${YOUTH_STATUS_BADGES[selectedYouthStatus].label.toLowerCase()} individuals found`;
     return "No individuals yet";
-  }, [viewMode, selectedYouthStatus, selectedDistrict, selectedFlagship, selectedValueChain, resolvedProvince]);
+  }, [inFlagshipsOnly, viewMode, selectedYouthStatus, selectedDistrict, selectedFlagship, selectedValueChain, resolvedProvince]);
 
   // Default overview reads the aggregated dashboard. Count loaded rows only for
   // filters that dashboard does not apply (flagship, non-youth, unknown, value chain).
@@ -581,7 +586,7 @@ export default function IndividualsList({
         <PageTitleCard
           title={overviewOnly ? "Dashboard" : "Individuals"}
           actionSlot={
-            readOnly || empty || overviewOnly ? undefined : (
+            readOnly || overviewOnly ? undefined : (
               <div className="flex gap-3">
                 {addPath && (
                   <Dropdown>
@@ -622,7 +627,7 @@ export default function IndividualsList({
           {error instanceof Error ? error.message : "Failed to load individuals."}
         </p>
       ) : null}
-      {!overviewOnly && !empty ? (
+      {!overviewOnly && !empty && !inFlagshipsOnly ? (
       <ContentTab
         items={listTabItems}
         activeId={viewMode}

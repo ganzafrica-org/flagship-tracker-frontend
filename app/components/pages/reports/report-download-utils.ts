@@ -13,8 +13,16 @@ export type FlagshipReportContent = {
   endDate: string | null;
   locations: { province: string; districts: string }[];
   notes: { when: string; text: string }[];
+  /** One saved progress record, with each field kept separate. */
+  progress?: { when: string; summary: string; note: string; action: string }[];
   valueChains: string;
+  valueChainStages?: string;
   funders: string[];
+  code?: string;
+  status?: string;
+  cluster?: string;
+  implementingAgency?: string;
+  budget?: string;
 };
 
 export type ReportDownloadRow = {
@@ -85,17 +93,52 @@ export function downloadReportPdf(filename: string, lines: string[]) {
 }
 
 export function downloadReportCsv(report: ReportDownloadRow) {
-  const csv = [
-    ["Report Name", "Report Type", "Period", "Created on", "Created by", "Origin"],
-    [
-      report.name,
-      report.type,
-      report.period,
-      report.createdOn,
-      report.createdBy,
-      report.origin,
-    ],
-  ]
+  const content = report.content;
+  const rows: string[][] = [
+    ["Section", "Field", "Value"],
+    ["Report", "Name", report.name],
+    ["Report", "Type", report.type],
+    ["Report", "Period", report.period],
+    ["Report", "Created on", report.createdOn],
+    ["Report", "Created by", report.createdBy],
+    ["Report", "Origin", report.origin],
+  ];
+  if (content) {
+    rows.push(
+      ["Flagship", "Name", content.title],
+      ["Flagship", "Code", content.code ?? ""],
+      ["Flagship", "Status", content.status ?? ""],
+      ["Flagship", "Cluster", content.cluster ?? ""],
+      ["Flagship", "Implementing agency", content.implementingAgency ?? ""],
+      ["Flagship", "Budget", content.budget ?? ""],
+      ["Flagship", "Start date", content.startDate ?? ""],
+      ["Flagship", "End date", content.endDate ?? ""],
+      ["Flagship", "Description", content.description],
+      ["Flagship", "Value chains", content.valueChains],
+      ["Flagship", "Value chain stages", content.valueChainStages ?? ""],
+      ["Flagship", "Funders", content.funders.join("; ")],
+      ["Flagship", "Jobs created", String(content.jobsCreated)],
+      ["Flagship", "Jobs target", content.jobsTarget == null ? "" : String(content.jobsTarget)],
+    );
+    for (const stat of content.stats) rows.push(["Figures", stat.label, stat.value]);
+    for (const location of content.locations) {
+      rows.push(["Location", location.province, location.districts]);
+    }
+    const progress = content.progress ?? [];
+    if (progress.length > 0) {
+      for (const entry of progress) {
+        const when = entry.when ? ` (${entry.when})` : "";
+        rows.push(
+          ["Progress", `Progress summary${when}`, entry.summary],
+          ["Progress", "Progress note", entry.note],
+          ["Progress", `Action to be done${when}`, entry.action],
+        );
+      }
+    } else {
+      for (const note of content.notes) rows.push(["Progress", note.when || "Note", note.text]);
+    }
+  }
+  const csv = rows
     .map((line) => line.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
     .join("\n");
   const safeName = report.name.replace(/[^\w-]+/g, "_");

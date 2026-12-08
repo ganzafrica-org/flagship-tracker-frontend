@@ -186,27 +186,57 @@ export function SingleFlagshipDetails({
 
   const kpis = flagship?.kpis ?? [];
 
-  const progressNotes = useMemo(
-    () =>
-      kpis
-        .filter((kpi) => kpi.indicatorName === "progress_note" && kpi.notes?.trim())
-        .sort((a, b) => (b.year ?? 0) - (a.year ?? 0)),
-    [kpis],
-  );
-  const progressNotePeriod = (note: (typeof progressNotes)[number]) =>
-    [note.year, note.reportingPeriod].filter(Boolean).join(" · ");
-  const progressNotePeriods = [...new Set(progressNotes.map(progressNotePeriod).filter(Boolean))];
+  const progressEntries = useMemo(() => {
+    const grouped = new Map<string, { year: number; reportingPeriod: string; summary: string; note: string; action: string }>();
+    for (const kpi of kpis) {
+      if (!["progress_note", "progress_summary", "action_to_be_done"].includes(kpi.indicatorName)) continue;
+      const key = `${kpi.year}-${kpi.reportingPeriod}`;
+      const entry = grouped.get(key) ?? { year: kpi.year, reportingPeriod: kpi.reportingPeriod, summary: "", note: "", action: "" };
+      const text = kpi.notes?.trim() ?? "";
+      if (kpi.indicatorName === "progress_summary") entry.summary = text;
+      else if (kpi.indicatorName === "action_to_be_done") entry.action = text;
+      else entry.note = text;
+      grouped.set(key, entry);
+    }
+    return [...grouped.values()]
+      .filter((entry) => entry.summary || entry.note || entry.action)
+      .sort((a, b) => b.year - a.year || b.reportingPeriod.localeCompare(a.reportingPeriod));
+  }, [kpis]);
+
+  const progressForReport = useMemo(() => {
+    const savedSummary = flagship?.progressSummary?.trim() ?? "";
+    const entries = progressEntries.map((entry) => ({ ...entry }));
+    if (savedSummary && !entries.some((entry) => entry.summary)) {
+      if (entries.length === 0) {
+        entries.push({
+          year: 0,
+          reportingPeriod: flagship?.progressSummaryPeriod?.trim() || "",
+          summary: savedSummary,
+          note: "",
+          action: "",
+        });
+      } else {
+        entries[0] = { ...entries[0], summary: savedSummary };
+      }
+    }
+    return entries.map((entry) => ({
+      when: [entry.year || null, entry.reportingPeriod].filter(Boolean).join(" · "),
+      summary: entry.summary,
+      note: entry.note,
+      action: entry.action,
+    }));
+  }, [flagship?.progressSummary, flagship?.progressSummaryPeriod, progressEntries]);
 
   const viewKpis = viz?.kpis ?? [];
   const headlineKpis = useMemo(() => {
-    const skip = new Set(["jobs_created", "progress_note"]);
+    const skip = new Set(["jobs_created", "progress_note", "progress_summary", "action_to_be_done"]);
     const fromView = rowsByIndicator(viewKpis, skip);
     const fromFlagship = rowsByIndicator(kpis, skip);
     if (fromFlagship.length === 0) return fromView;
     const byName = new Map(fromView.map((row) => [row.indicatorName, row]));
     const merged = fromFlagship.map((row) => {
       const match = byName.get(row.indicatorName);
-      return {
+    return {
         ...row,
         actualValue: match?.actualValue ?? row.actualValue,
         target2026: match ? match.target2026 ?? null : row.target2026,
@@ -248,9 +278,9 @@ export function SingleFlagshipDetails({
     if (maleFromView != null || femaleFromView != null) {
       const maleValue = maleFromView ?? 0;
       const femaleValue = femaleFromView ?? 0;
-      return {
+    return {
         total: maleValue + femaleValue,
-        data: [
+      data: [
           { name: "Female", value: femaleValue, fill: CHART.warning },
           { name: "Male", value: maleValue, fill: CHART.accent },
         ],
@@ -358,7 +388,7 @@ export function SingleFlagshipDetails({
           ? ["Target", target.amount, target.unit].filter(Boolean).join(" ")
           : ["of 0", formatted.unit, "target"].filter(Boolean).join(" ");
         const share = shareOfTarget(kpi.actualValue ?? 0, targetValue);
-        return {
+      return {
           key: `kpi-${kpi.kpiId}`,
           label: kpiCardLabel(kpi),
           stat: formatted.amount,
@@ -379,11 +409,11 @@ export function SingleFlagshipDetails({
             {onUpdatePress ? (
               <Button
                 variant="outline"
-                className="!rounded-3xl"
+                className="!rounded-3xl !border-(--accent) !font-semibold !text-(--accent)"
                 isDisabled={!flagship}
                 onPress={onUpdatePress}
               >
-                Update
+                Update data
               </Button>
             ) : null}
             <Button
@@ -416,12 +446,25 @@ export function SingleFlagshipDetails({
                     province: location.province,
                     districts: location.districts.join(", "),
                   })),
-                  notes: progressNotes.map((note) => ({
-                    when: [note.year, note.reportingPeriod].filter(Boolean).join(" · "),
-                    text: note.notes?.trim() || "",
+                  notes: progressEntries.map((entry) => ({
+                    when: [entry.year, entry.reportingPeriod].filter(Boolean).join(" · "),
+                    text: [
+                      entry.summary ? `Progress summary: ${entry.summary}` : "",
+                      entry.note ? `Progress note: ${entry.note}` : "",
+                      entry.action ? `Action to be done: ${entry.action}` : "",
+                    ].filter(Boolean).join("\n"),
                   })),
+                  progress: progressForReport,
                   valueChains: valueChainEntries.map((chain) => chain.name).join(", "),
+                  valueChainStages: valueChainStages.join(", "),
                   funders: funderEntries.map((entry) => entry.detail ? `${entry.name} (${entry.detail})` : entry.name),
+                  code: flagship.code,
+                  status: flagship.status === "planning"
+                    ? "Pending"
+                    : flagship.status.charAt(0).toUpperCase() + flagship.status.slice(1),
+                  cluster: flagship.cluster,
+                  implementingAgency: flagship.implementingAgency ?? "",
+                  budget: budgetTarget ? `${budgetTarget} RWF` : "",
                 });
               }}
             >
@@ -436,32 +479,29 @@ export function SingleFlagshipDetails({
           <ChartSkeleton height="h-36" />
         ) : (
         <Card className="border-transparent bg-(--accent)/10">
-          <Card.Header>
-            <Card.Title className="!font-bold">
-              Progress note{progressNotePeriods.length === 1 ? ` (${progressNotePeriods[0]})` : ""}
-            </Card.Title>
-          </Card.Header>
-          <Card.Content className="flex flex-col gap-4 p-4 pt-0">
-            {progressNotes.length === 0 ? (
+          <Card.Content className="flex flex-col gap-4 p-4">
+            {progressEntries.length === 0 ? (
               <p className="text-sm text-(--muted)">No progress note is recorded for this flagship.</p>
             ) : (
-              <ul className="m-0 list-none space-y-3 p-0">
-                {progressNotes.map((note) => {
-                  const period = progressNotePeriod(note);
-                  return (
-                    <li key={note.kpiId}>
-                      <p className="text-sm leading-relaxed text-(--foreground)">
-                        {progressNotePeriods.length > 1 && period ? `(${period}) ` : ""}
-                        {note.notes}
-                      </p>
-                    </li>
-                  );
-                })}
-              </ul>
+              progressEntries.map((entry) => (
+                <div key={`${entry.year}-${entry.reportingPeriod}`} className="flex flex-col gap-3">
+                  {entry.note ? (
+                    <div>
+                      <h3 className="text-sm font-bold text-(--foreground)">
+                        Progress note
+                      </h3>
+                      <p className="mt-1 text-sm leading-relaxed text-(--foreground)">{entry.note}</p>
+                    </div>
+                  ) : null}
+                  {entry.action ? (
+                    <div>
+                      <h3 className="text-sm font-bold text-(--foreground)">Action to be done</h3>
+                      <p className="mt-1 text-sm leading-relaxed text-(--foreground)">{entry.action}</p>
+                    </div>
+                  ) : null}
+                </div>
+              ))
             )}
-            <div>
-              <h3 className="text-sm font-bold text-(--foreground)">Action to be done</h3>
-            </div>
           </Card.Content>
         </Card>
         )}
@@ -539,7 +579,7 @@ export function SingleFlagshipDetails({
                   {flagship?.endDate ? <span>End: <strong className="text-(--foreground)">{flagship.endDate}</strong></span> : null}
                 </div>
               ) : null}
-            </div>
+                </div>
             <div>
               <h3 className="mb-2 text-base font-bold text-(--foreground)">Implementation locations</h3>
               {locations.length === 0 ? (
@@ -547,7 +587,7 @@ export function SingleFlagshipDetails({
                   <div className="flex min-w-0 items-start gap-2">
                     <IconMapPin size={18} stroke={1.35} className="mt-0.5 shrink-0 text-(--accent)" aria-hidden />
                     <p className="text-sm font-semibold">{flagship.primaryDistrict.trim()}</p>
-                  </div>
+                </div>
                 ) : (
                   <p className="text-sm text-(--muted)">No locations are recorded for this flagship.</p>
                 )
@@ -559,8 +599,8 @@ export function SingleFlagshipDetails({
                       <div className="text-sm">
                         <p className="font-semibold">{loc.province}</p>
                         <p className="text-(--muted)">{loc.districts.join(", ")}</p>
-                      </div>
-                    </div>
+              </div>
+              </div>
                   ))}
                 </div>
               )}
@@ -576,9 +616,9 @@ export function SingleFlagshipDetails({
             <ChartSkeleton height="h-28" />
             <ChartSkeleton height="h-28" />
             <ChartSkeleton height="h-28" />
-          </>
-        ) : (
-        <>
+                  </>
+                ) : (
+                  <>
         <Card className="h-full">
           <Card.Header>
             <Card.Title>Value chain stages</Card.Title>
@@ -720,31 +760,31 @@ function GenderPanel({
       ) : (
         <div className="flex flex-1 items-center gap-2 px-2 pb-4">
           <div className="relative h-[160px] w-[46%] min-w-0">
-            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+          <ResponsiveContainer width="100%" height="100%" minWidth={0}>
               <PieChart>
-                <Pie
-                  data={data}
-                  dataKey="value"
-                  nameKey="name"
+              <Pie
+                data={data}
+                dataKey="value"
+                nameKey="name"
                   cx="50%"
-                  cy="50%"
+                cy="50%"
                   innerRadius={variant === "donut" ? 42 : 0}
                   outerRadius={62}
-                  stroke="none"
-                >
-                  {data.map((entry) => (
-                    <Cell key={entry.name} fill={entry.fill} />
-                  ))}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
+                stroke="none"
+              >
+                {data.map((entry) => (
+                  <Cell key={entry.name} fill={entry.fill} />
+                ))}
+              </Pie>
+              <Tooltip />
+            </PieChart>
+          </ResponsiveContainer>
             <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
               <span className="text-2xl font-bold text-(--foreground)">
                 {shownTotal.toLocaleString("en-US")}
               </span>
-            </div>
-          </div>
+        </div>
+      </div>
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {data.map((entry) => {
               const share = shownTotal > 0 ? Math.round((entry.value / shownTotal) * 100) : 0;

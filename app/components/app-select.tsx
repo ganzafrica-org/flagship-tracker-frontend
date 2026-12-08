@@ -1,5 +1,7 @@
 import { FieldError, Label, ListBox, Select } from "@heroui/react";
 
+import { fieldControlClass, fieldLabelClass } from "~/components/field-styles";
+
 export interface AppSelectOption {
   label: string;
   value: string;
@@ -84,9 +86,9 @@ export default function AppSelect({
         onSelectionChange(fromSelectId(name, resolveSelectionKey(key)))
       }
     >
-      <Label>{label}</Label>
-      <Select.Trigger className="min-w-0 w-full">
-        <span className="min-w-0 flex-1 truncate text-left text-sm" title={selectedOption?.label}>
+      <Label className={fieldLabelClass}>{label}</Label>
+      <Select.Trigger className={`${fieldControlClass} flex items-center justify-between gap-2`}>
+        <span className={`min-w-0 flex-1 truncate text-left text-sm ${selectedOption ? "" : "text-(--muted)"}`} title={selectedOption?.label}>
           {triggerText}
         </span>
         <Select.Indicator />

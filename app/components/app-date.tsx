@@ -9,6 +9,8 @@ import {
 } from "@heroui/react";
 import type { DateValue } from "@internationalized/date";
 
+import { fieldControlClass, fieldLabelClass } from "~/components/field-styles";
+
 type DateRange = { start: DateValue; end: DateValue };
 
 interface AppDateBaseProp {
@@ -58,8 +60,8 @@ export default function AppDate(props: AppDateProps) {
         value={props.value}
         onChange={props.onChange}
       >
-        <Label>{label}</Label>
-        <DateField.Group fullWidth>
+        <Label className={fieldLabelClass}>{label}</Label>
+        <DateField.Group fullWidth className={`${fieldControlClass} flex items-center`}>
           <DateField.Input slot="start">
             {(seg) => <DateField.Segment segment={seg} />}
           </DateField.Input>
@@ -115,8 +117,8 @@ export default function AppDate(props: AppDateProps) {
       value={props.value}
       onChange={props.onChange}
     >
-      <Label>{label}</Label>
-      <DateField.Group fullWidth>
+      <Label className={fieldLabelClass}>{label}</Label>
+      <DateField.Group fullWidth className={`${fieldControlClass} flex items-center`}>
         <DateField.Input>
           {(seg) => <DateField.Segment segment={seg} />}
         </DateField.Input>
