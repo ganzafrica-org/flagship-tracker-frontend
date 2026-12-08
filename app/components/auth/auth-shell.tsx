@@ -57,7 +57,7 @@ export function AuthShell({ title, description, children, tall = false }: AuthSh
               <IconHomeFilled size={24} className="sm:hidden" />
               <IconHomeFilled size={27} className="hidden sm:block" />
             </div>
-            <span className="text-[1.35rem] font-extrabold tracking-[-0.03em] sm:text-[1.62rem]">Flagships</span>
+            <span className="text-base font-extrabold leading-tight tracking-[-0.03em] sm:text-xl">Youth in Agribusiness Tracker</span>
           </Link>
 
           <div className="relative z-10 mt-2 flex items-center justify-center py-1 [@media(max-width:639px)_and_(max-height:620px)]:hidden sm:mt-4 sm:flex-1 sm:py-4">

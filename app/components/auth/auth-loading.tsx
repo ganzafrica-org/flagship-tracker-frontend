@@ -7,7 +7,7 @@ export default function AuthLoading() {
         className="h-20 w-20 drop-shadow-lg"
       />
       <span className="text-2xl font-extrabold tracking-tight text-white">
-        Flagship Tracker
+        Youth in Agribusiness Tracker
       </span>
       <div className="flex gap-1.5 mt-2">
         <span className="h-2 w-2 rounded-full bg-white/70 animate-bounce [animation-delay:0ms]" />

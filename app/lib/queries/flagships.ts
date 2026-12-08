@@ -42,6 +42,8 @@ export interface FlagshipInvestment {
   currency: string;
   amountRwf: number;
   sourceType: string;
+  funderId?: number | null;
+  funderName?: string | null;
   investorName: string | null;
   investmentDate: string | null;
   year: number | null;
@@ -558,6 +560,7 @@ export interface CreateFlagshipKpiRequest {
   year: number;
   reportingPeriod: string;
   verified?: boolean;
+  notes?: string | null;
 }
 
 /** Creates the approved indicator for this flagship code. A 409 means it already exists. */
@@ -574,7 +577,7 @@ export async function ensureFlagshipKpiDefinition(
       indicatorValueType: body.indicatorValueType,
     });
   } catch (error) {
-    if (error instanceof ApiError && error.status === 409) return;
+    if (error instanceof ApiError && (error.status === 409 || /already exists/i.test(error.message))) return;
     throw error;
   }
 }
@@ -588,6 +591,20 @@ export async function createFlagshipKpi(
     ...body,
     verified: body.verified ?? false,
   });
+}
+
+export async function updateFlagshipKpi(
+  flagshipId: number,
+  kpiId: number,
+  body: CreateFlagshipKpiRequest,
+): Promise<FlagshipKpi> {
+  assertAccessToken();
+  return api.put<FlagshipKpi>(`/api/flagships/${flagshipId}/kpis/${kpiId}`, body);
+}
+
+export async function deleteFlagshipKpi(flagshipId: number, kpiId: number): Promise<void> {
+  assertAccessToken();
+  await api.delete(`/api/flagships/${flagshipId}/kpis/${kpiId}`);
 }
 
 /** Body for POST /api/flagships/{flagshipId}/investments. */
@@ -610,6 +627,20 @@ export async function createFlagshipInvestment(
   return api.post<FlagshipInvestment>(`/api/flagships/${flagshipId}/investments`, body);
 }
 
+export async function updateFlagshipInvestment(
+  flagshipId: number,
+  investmentId: number,
+  body: CreateFlagshipInvestmentRequest,
+): Promise<FlagshipInvestment> {
+  assertAccessToken();
+  return api.put<FlagshipInvestment>(`/api/flagships/${flagshipId}/investments/${investmentId}`, body);
+}
+
+export async function deleteFlagshipInvestment(flagshipId: number, investmentId: number): Promise<void> {
+  assertAccessToken();
+  await api.delete(`/api/flagships/${flagshipId}/investments/${investmentId}`);
+}
+
 /** Body for POST /api/flagships/{flagshipId}/locations. */
 export interface CreateFlagshipLocationRequest {
   province: string;
@@ -620,9 +651,23 @@ export interface CreateFlagshipLocationRequest {
 export async function createFlagshipLocation(
   flagshipId: number,
   body: CreateFlagshipLocationRequest,
-): Promise<unknown> {
+): Promise<FlagshipLocation> {
   assertAccessToken();
-  return api.post(`/api/flagships/${flagshipId}/locations`, body);
+  return api.post<FlagshipLocation>(`/api/flagships/${flagshipId}/locations`, body);
+}
+
+export async function updateFlagshipLocation(
+  flagshipId: number,
+  locationId: number,
+  body: CreateFlagshipLocationRequest,
+): Promise<FlagshipLocation> {
+  assertAccessToken();
+  return api.put<FlagshipLocation>(`/api/flagships/${flagshipId}/locations/${locationId}`, body);
+}
+
+export async function deleteFlagshipLocation(flagshipId: number, locationId: number): Promise<void> {
+  assertAccessToken();
+  await api.delete(`/api/flagships/${flagshipId}/locations/${locationId}`);
 }
 
 export type UpdateFlagshipRequest = Partial<CreateFlagshipRequest>;

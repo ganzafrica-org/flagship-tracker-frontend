@@ -2,6 +2,8 @@ import { Cells, Districts, Provinces, Sectors, Villages } from "rwanda";
 import { useEffect } from "react";
 import { ComboBox, Input, Label, ListBox } from "@heroui/react";
 
+import { fieldControlClass, fieldLabelClass } from "~/components/field-styles";
+
 export interface RwandaLocationValue {
   province: string;
   district: string;
@@ -63,9 +65,9 @@ function LocationComboBox({ label, placeholder, options, value, onChange, disabl
       isDisabled={disabled}
       variant="secondary"
     >
-      <Label>{label}</Label>
-      <ComboBox.InputGroup>
-        <Input className="h-10 border border-default-500 rounded-3xl px-3 text-sm text-(--foreground) transition-colors" placeholder={placeholder} />
+      <Label className={fieldLabelClass}>{label}</Label>
+      <ComboBox.InputGroup className={`${fieldControlClass} flex items-center gap-1 pr-2`}>
+        <Input className="h-full min-w-0 flex-1 border-0 bg-transparent px-0 text-sm shadow-none outline-none" placeholder={placeholder} />
         <ComboBox.Trigger />
       </ComboBox.InputGroup>
       <ComboBox.Popover>
@@ -134,7 +136,7 @@ export function RwandaLocationSelector({ value, onChange, className, disabled = 
   };
 
   return (
-    <div className={`grid gap-4 sm:grid-cols-5 ${className ?? ""}`}>
+    <div className={`grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-5 ${className ?? ""}`}>
       <LocationComboBox label="Province" placeholder="Province" options={provinces} value={value.province} onChange={(v) => update("province", v)} disabled={disabled} />
       <LocationComboBox label="District" placeholder="District" options={districts} value={value.district} onChange={(v) => update("district", v)} disabled={disabled || !value.province} />
       <LocationComboBox label="Sector" placeholder="Sector" options={sectors} value={value.sector} onChange={(v) => update("sector", v)} disabled={disabled || !value.district} />

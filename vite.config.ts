@@ -55,8 +55,8 @@ export default defineConfig({
         suppressWarnings: true,
       },
       manifest: {
-        name: "Flagship Tracker",
-        short_name: "Flagship Tracker",
+        name: "Youth in Agribusiness Tracker",
+        short_name: "Youth in Agribusiness Tracker",
         start_url: "/",
         display: "standalone",
         background_color: "#ffffff",

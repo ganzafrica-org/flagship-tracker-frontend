@@ -2,6 +2,7 @@ import { useState } from "react";
 import { FieldError, Input, Label, TextField } from "@heroui/react";
 
 import { PasswordVisibilityButton } from "~/components/password-visibility";
+import { fieldControlClass, fieldLabelClass } from "~/components/field-styles";
 
 type AppTextFieldType = "text" | "email" | "tel" | "url" | "search" | "password" | "number" | "date";
 
@@ -55,10 +56,10 @@ export default function AppTextField({
       onChange={onChange}
       type={(isPassword && visible ? "text" : type) as never}
     >
-      <Label>{label}</Label>
+      <Label className={fieldLabelClass}>{label}</Label>
       <div className="relative">
         <Input
-          className={isPassword ? "pr-10" : undefined}
+          className={`${fieldControlClass}${isPassword ? " pr-10" : ""}`}
           placeholder={placeholder}
           inputMode={inputMode}
           min={min}

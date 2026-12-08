@@ -1,5 +1,7 @@
 import { FieldError, Label, TextArea, TextField } from "@heroui/react";
 
+import { fieldLabelClass, fieldTextareaClass } from "~/components/field-styles";
+
 interface AppTextareaProps {
   name: string;
   label: string;
@@ -36,8 +38,8 @@ export default function AppTextarea({
       value={value ?? ""}
       onChange={onChange}
     >
-      <Label>{label}</Label>
-      <TextArea placeholder={placeholder} rows={rows} />
+      <Label className={fieldLabelClass}>{label}</Label>
+      <TextArea className={fieldTextareaClass} placeholder={placeholder} rows={rows} />
       {description ? (
         <p className="mt-1 text-xs text-(--foreground-500)">{description}</p>
       ) : null}

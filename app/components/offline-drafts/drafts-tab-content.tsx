@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Button, Card, Chip, Spinner } from "@heroui/react";
+import { Button, Card, Chip } from "@heroui/react";
+import { CardGridSkeleton } from "~/components/app-skeleton";
 
 import AppAlertDialog from "~/components/app-alert-dialog";
 import { toast } from "~/components/app-alert";
@@ -98,11 +99,7 @@ export default function DraftsTabContent({ entityType, editPath, groupType }: Dr
   }
 
   if (!drafts) {
-    return (
-      <div className="flex justify-center py-16">
-        <Spinner size="lg" />
-      </div>
-    );
+    return <CardGridSkeleton count={3} />;
   }
 
   if (drafts.length === 0) {

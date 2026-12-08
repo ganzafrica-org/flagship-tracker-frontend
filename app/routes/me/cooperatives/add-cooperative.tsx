@@ -14,6 +14,7 @@ import { importMappedRows, matchOption, pickCell, toIsoDate, type SpreadsheetRow
 import { RwandaLocationSelector, type RwandaLocationValue } from "~/components/rwanda-location-selector";
 import { Stepper, type StepConfig } from "~/components/stepper";
 import AppAlert, { toast } from "~/components/app-alert";
+import { FormPageSkeleton } from "~/components/app-skeleton";
 import { ApiError, api } from "~/lib/api";
 import { isNetworkError } from "~/lib/offline-drafts/network";
 import { createCooperativeDraft, deleteDraft, getDraft, updateDraft } from "~/lib/offline-drafts/repository";

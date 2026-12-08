@@ -7,6 +7,8 @@ import {
   IconUsers,
   IconIdBadge2,
   IconChevronDown,
+  IconTarget,
+  IconScale,
 } from "@tabler/icons-react";
 
 type UserRole = "admin" | "senior" | "me";
@@ -73,6 +75,23 @@ function youthModule(base: string): NavNode[] {
   ];
 }
 
+function commitmentsModule(base: string): NavNode[] {
+  const root = `${base}/commitments`;
+  return [
+    { id: "commitments-dashboard", label: "Dashboard", href: `${root}/dashboard` },
+    { id: "commitments-partners", label: "Partners", href: `${root}/partners` },
+    { id: "commitments-kpis", label: "KPI library", href: `${root}/kpis` },
+  ];
+}
+
+function policyModule(base: string): NavNode[] {
+  const root = `${base}/policy`;
+  return [
+    { id: "policy-dashboard", label: "Dashboard", href: `${root}/dashboard` },
+    { id: "policy-register", label: "Policy register and profile", href: `${root}/register` },
+  ];
+}
+
 interface SidebarProps {
   role: UserRole;
   isOpen: boolean;
@@ -88,35 +107,59 @@ const SIDEBAR_ITEMS: Record<UserRole, SidebarItem[]> = {
     },
     {
       id: "flagship",
-      label: "Flagship",
+      label: "Flagship Implementation Tracker",
       icon: <IconFlag size={20} />,
       children: flagshipModule("/admin", { dashboard: "/admin/dashboard" }),
     },
     {
       id: "youth-profiles",
-      label: "Youth Profiles",
+      label: "Youth Profile Tracker",
       icon: <IconIdBadge2 size={20} />,
       children: youthModule("/admin"),
+    },
+    {
+      id: "commitments",
+      label: "Commitments (YouthFAST) Tracker",
+      icon: <IconTarget size={20} />,
+      children: commitmentsModule("/admin"),
+    },
+    {
+      id: "policy",
+      label: "Policy Implementation Tracker",
+      icon: <IconScale size={20} />,
+      children: policyModule("/admin"),
     },
   ],
   senior: [
     {
       id: "flagship",
-      label: "Flagship",
+      label: "Flagship Implementation Tracker",
       icon: <IconFlag size={20} />,
       children: flagshipModule("/senior", { dashboard: "/senior/dashboard" }),
     },
     {
       id: "youth-profiles",
-      label: "Youth Profiles",
+      label: "Youth Profile Tracker",
       icon: <IconIdBadge2 size={20} />,
       children: youthModule("/senior"),
+    },
+    {
+      id: "commitments",
+      label: "Commitments (YouthFAST) Tracker",
+      icon: <IconTarget size={20} />,
+      children: commitmentsModule("/senior"),
+    },
+    {
+      id: "policy",
+      label: "Policy Implementation Tracker",
+      icon: <IconScale size={20} />,
+      children: policyModule("/senior"),
     },
   ],
   me: [
     {
       id: "flagship",
-      label: "Flagship",
+      label: "Flagship Implementation Tracker",
       icon: <IconFlag size={20} />,
       children: flagshipModule("/me", {
         dashboard: "/me/dashboard",
@@ -125,9 +168,21 @@ const SIDEBAR_ITEMS: Record<UserRole, SidebarItem[]> = {
     },
     {
       id: "youth-profiles",
-      label: "Youth Profiles",
+      label: "Youth Profile",
       icon: <IconIdBadge2 size={20} />,
       children: youthModule("/me"),
+    },
+    {
+      id: "commitments",
+      label: "YouthFAST Commitments Tracker",
+      icon: <IconTarget size={20} />,
+      children: commitmentsModule("/me"),
+    },
+    {
+      id: "policy",
+      label: "Policy Implementation Tracker",
+      icon: <IconScale size={20} />,
+      children: policyModule("/me"),
     },
   ],
 };
@@ -154,7 +209,7 @@ function nodeActive(node: NavNode, pathname: string, search: string): boolean {
 function linkClass(active: boolean) {
   return [
     "block rounded-3xl px-3 py-1.5 text-sm transition-colors",
-    active ? "bg-(--accent) text-(--accent-foreground) font-medium" : "text-(--accent) hover:bg-(--default)",
+    active ? "bg-(--accent) text-(--accent-foreground) font-medium" : "text-(--foreground) hover:bg-(--default)",
   ].join(" ");
 }
 
@@ -197,7 +252,7 @@ function NestedGroup({ node, onNavigate }: { node: NavNode; onNavigate?: () => v
         type="button"
         aria-expanded={expanded}
         onClick={() => setExpanded((open) => !open)}
-        className="flex w-full items-center gap-2 rounded-3xl px-3 py-1.5 text-left text-sm text-(--accent) hover:bg-(--default)"
+        className="flex w-full items-center gap-2 rounded-3xl px-3 py-1.5 text-left text-sm text-(--foreground) hover:bg-(--default)"
       >
         <span className="min-w-0 flex-1 break-words leading-tight">{node.label}</span>
         <IconChevronDown size={14} className={`shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`} />
@@ -236,7 +291,7 @@ function NavGroup({
           aria-expanded={expanded}
           onClick={onToggle}
           className={[
-            "flex w-full items-center gap-3 px-3 py-2 rounded-3xl text-sm font-medium transition-colors text-left",
+            "flex w-full items-center gap-3 px-3 py-2 rounded-3xl text-sm font-bold transition-colors text-left",
             inSection && !expanded ? "bg-(--default) text-(--accent)" : "text-(--accent) hover:bg-(--default)",
           ].join(" ")}
         >
@@ -278,7 +333,7 @@ function NavGroup({
         <div
           role="menu"
           style={{ position: "fixed", top: flyout.top, left: flyout.left }}
-          className="z-50 w-64 rounded-2xl border border-(--border) bg-(--surface) p-2 shadow-lg"
+          className="z-50 w-72 rounded-2xl border border-(--border) bg-(--surface) p-2 shadow-lg"
         >
           <p className="px-3 pb-1 text-xs font-semibold text-(--muted)">{item.label}</p>
           <NavNodes nodes={children} onNavigate={() => setFlyout(null)} />
@@ -305,7 +360,7 @@ export default function Sidebar({ role, isOpen }: SidebarProps) {
     <aside
       className={[
         "h-full bg-(--surface) border-r border-(--border) flex flex-col transition-all duration-300 overflow-x-hidden overflow-y-auto shrink-0",
-        isOpen ? "w-64" : "w-14",
+        isOpen ? "w-72" : "w-14",
       ].join(" ")}
     >
       <nav className="flex flex-col gap-1 p-2 mt-2" aria-label="Main navigation">

@@ -10,7 +10,7 @@ import AuthLoading from "~/components/auth/auth-loading";
 import type { Route } from "./+types/index";
 
 export function meta({}: Route.MetaArgs) {
-  return [{ title: "Login | Flagship Tracker" }];
+  return [{ title: "Login | Youth in Agribusiness Tracker" }];
 }
 
 export default function Login() {

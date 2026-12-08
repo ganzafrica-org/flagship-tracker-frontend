@@ -43,8 +43,15 @@ const emptyContent: FlagshipReportContent = {
   endDate: null,
   locations: [],
   notes: [],
+  progress: [],
   valueChains: "",
+  valueChainStages: "",
   funders: [],
+  code: "",
+  status: "",
+  cluster: "",
+  implementingAgency: "",
+  budget: "",
 };
 
 function BarChart({ slices }: { slices: { name: string; value: number }[] }) {
@@ -236,7 +243,9 @@ export const ReportPDF = ({ report }: { report?: ReportDownloadRow | null }) => 
   const female = content.gender.find((row) => row.name === "Female")?.value ?? 0;
   const male = content.gender.find((row) => row.name === "Male")?.value ?? 0;
   const revenueStat = content.stats.find((stat) => /revenue/i.test(stat.label));
-  const highlightNotes = content.notes.slice(0, 3);
+  const progress = content.progress && content.progress.length > 0
+    ? content.progress
+    : content.notes.map((note) => ({ when: note.when, summary: "", note: note.text, action: "" }));
 
   return (
     <Document>
@@ -264,6 +273,11 @@ export const ReportPDF = ({ report }: { report?: ReportDownloadRow | null }) => 
             <Text style={styles.description}>
               {content.description || "No description is recorded for this flagship."}
             </Text>
+            {content.code ? <Text style={styles.listItem}>Code: {content.code}</Text> : null}
+            {content.status ? <Text style={styles.listItem}>Status: {content.status}</Text> : null}
+            {content.cluster ? <Text style={styles.listItem}>Cluster: {content.cluster}</Text> : null}
+            {content.implementingAgency ? <Text style={styles.listItem}>Implementing agency: {content.implementingAgency}</Text> : null}
+            {content.budget ? <Text style={styles.listItem}>Budget: {content.budget}</Text> : null}
             {content.startDate ? <Text style={styles.listItem}>Start: {content.startDate}</Text> : null}
             {content.endDate ? <Text style={styles.listItem}>End: {content.endDate}</Text> : null}
             {revenueStat ? (
@@ -332,6 +346,11 @@ export const ReportPDF = ({ report }: { report?: ReportDownloadRow | null }) => 
               <View style={[styles.tableRow, { backgroundColor: PDF_THEME.softBlue }]}>
                 <Text style={styles.tableCell}>{content.valueChains || "None recorded"}</Text>
               </View>
+              {content.valueChainStages ? (
+                <View style={[styles.tableRow, { backgroundColor: PDF_THEME.softGreen }]}>
+                  <Text style={styles.tableCell}>Stages: {content.valueChainStages}</Text>
+                </View>
+              ) : null}
             </View>
 
             <Text style={styles.sectionTitle}>Funders</Text>
@@ -360,29 +379,26 @@ export const ReportPDF = ({ report }: { report?: ReportDownloadRow | null }) => 
               ))
             )}
 
-            <Text style={[styles.sectionTitle, { marginTop: 8, marginBottom: 4 }]}>Progress summary</Text>
-            {highlightNotes.length === 0 ? (
-              <Text style={styles.listItem}>No progress summary is recorded for this flagship.</Text>
-            ) : (
-              highlightNotes.map((note, idx) => (
-                <View
-                  key={`${note.when}-${idx}`}
-                  style={[
-                    styles.highlightRow,
-                    {
-                      backgroundColor:
-                        idx === 0 ? PDF_THEME.softBlue : idx === 1 ? PDF_THEME.softGreen : PDF_THEME.softOrange,
-                    },
-                  ]}
-                >
-                  <Text style={styles.highlightText}>
-                    {note.when ? `${note.when} — ` : ""}{note.text}
-                  </Text>
-                </View>
-              ))
-            )}
           </View>
         </View>
+
+        <View style={styles.divider} />
+        <Text style={styles.sectionTitle}>Progress</Text>
+        {progress.length === 0 ? (
+          <Text style={styles.listItem}>No progress is recorded for this flagship.</Text>
+        ) : (
+          progress.map((entry, idx) => (
+            <View key={`${entry.when}-${idx}`} style={{ marginBottom: 8 }} wrap={false}>
+              {entry.when ? <Text style={[styles.sectionTitle, { fontSize: 9 }]}>{entry.when}</Text> : null}
+              <Text style={[styles.highlightText, { fontFamily: "Helvetica-Bold" }]}>Progress summary</Text>
+              <Text style={[styles.description, { marginBottom: 4 }]}>{entry.summary || "None recorded"}</Text>
+              <Text style={[styles.highlightText, { fontFamily: "Helvetica-Bold" }]}>Progress note</Text>
+              <Text style={[styles.description, { marginBottom: 4 }]}>{entry.note || "None recorded"}</Text>
+              <Text style={[styles.highlightText, { fontFamily: "Helvetica-Bold" }]}>Action to be done</Text>
+              <Text style={styles.description}>{entry.action || "None recorded"}</Text>
+            </View>
+          ))
+        )}
       </Page>
     </Document>
   );

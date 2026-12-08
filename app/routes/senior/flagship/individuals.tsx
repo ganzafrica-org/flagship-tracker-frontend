@@ -6,5 +6,5 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function SeniorFlagshipIndividualsPage() {
-  return <IndividualsList empty readOnly />;
+  return <IndividualsList inFlagshipsOnly readOnly />;
 }

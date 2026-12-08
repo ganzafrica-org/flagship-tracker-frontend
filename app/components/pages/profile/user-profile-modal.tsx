@@ -4,6 +4,7 @@ import { IconX } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import AppTextField from "~/components/app-text-field";
+import AppSkeleton from "~/components/app-skeleton";
 import AppAlert, { toast } from "~/components/app-alert";
 import { ApiError } from "~/lib/api";
 import { AuthError, changePassword, getStoredUser, storeUser } from "~/lib/auth";
@@ -153,7 +154,18 @@ export default function UserProfileModal({ isOpen, onOpenChange }: UserProfileMo
 
           <Modal.Body className="overflow-y-auto px-5 py-5 space-y-5">
             {isLoading ? (
-              <p className="text-sm text-(--muted-foreground) py-8 text-center">Loading profile...</p>
+              <div className="space-y-5" role="status" aria-label="Loading profile">
+                <div className="flex flex-col items-center gap-2">
+                  <AppSkeleton className="h-20 w-20 rounded-full" />
+                  <AppSkeleton className="h-4 w-40" />
+                  <AppSkeleton className="h-3 w-28" />
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {Array.from({ length: 4 }).map((_, index) => (
+                    <AppSkeleton key={index} className="h-14" />
+                  ))}
+                </div>
+              </div>
             ) : isError || !profile ? (
               <p className="text-sm text-(--danger) py-8 text-center">
                 {error instanceof Error ? error.message : "Failed to load profile."}

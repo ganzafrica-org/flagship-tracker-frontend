@@ -6,7 +6,7 @@ import { AuthShell } from "~/components/auth/auth-shell";
 import { verifyCode, resendCode, AuthError } from "~/lib/auth";
 
 export function meta() {
-  return [{ title: "Verify Code | Flagship Tracker" }];
+  return [{ title: "Verify Code | Youth in Agribusiness Tracker" }];
 }
 
 export default function VerifyCodePage() {

@@ -22,6 +22,7 @@ import AppTextarea from "~/components/app-textarea";
 import { RwandaLocationSelector, type RwandaLocationValue } from "~/components/rwanda-location-selector";
 import { Stepper, type StepConfig } from "~/components/stepper";
 import { toast } from "~/components/app-alert";
+import { FormPageSkeleton } from "~/components/app-skeleton";
 import { ApiError } from "~/lib/api";
 import { formatApiErrorMessage } from "~/lib/api-errors";
 import { isNetworkError } from "~/lib/offline-drafts/network";
@@ -683,7 +684,7 @@ function FlagshipStep({ entries, onAdd, onRemove }: { entries: FlagshipEntry[]; 
                 selectedKey={draft.participationType}
                 onSelectionChange={(v) => setDraft((d) => ({ ...d, participationType: v }))}
               />
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                 <AppDate
                   name="startDate"
                   label="Start Date"
@@ -796,7 +797,7 @@ function CooperativeStep({ entries, onAdd, onRemove }: { entries: CooperativeEnt
                 selectedKey={draft.role}
                 onSelectionChange={(v) => setDraft((d) => ({ ...d, role: v }))}
               />
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                 <AppDate
                   name="joinDate"
                   label="Join Date"
@@ -884,7 +885,7 @@ function ValueChainStep({ entries, onAdd, onRemove }: { entries: ValueChainEntry
             <Modal.CloseTrigger />
             <Modal.Header><Modal.Heading>Add Value Chain Entry</Modal.Heading></Modal.Header>
             <Modal.Body className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                 <AppTextField
                   name="cluster"
                   label="Cluster *"
@@ -905,7 +906,7 @@ function ValueChainStep({ entries, onAdd, onRemove }: { entries: ValueChainEntry
                   isRequired
                 />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                 <AppSelect
                   name="valueChainStage"
                   label="Stage *"
@@ -1004,23 +1005,23 @@ function EmploymentStep({ entries, onAdd, onRemove }: { entries: EmploymentEntry
             <Modal.CloseTrigger />
             <Modal.Header><Modal.Heading>Add Employment Record</Modal.Heading></Modal.Header>
             <Modal.Body className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                 <AppSelect name="employmentType" label="Employment Type *" placeholder="Select type" options={pickOptions(employmentTypeOptions, EMPLOYMENT_TYPE_OPTIONS)} selectedKey={draft.employmentType} onSelectionChange={(v) => { setDraft((d) => ({ ...d, employmentType: v })); setErrors((er) => ({ ...er, employmentType: undefined })); }} errorMessage={errors.employmentType} isRequired />
                 <AppSelect name="employmentStatus" label="Employment Status *" placeholder="Select status" options={pickOptions(employmentStatusOptions, EMPLOYMENT_STATUS_OPTIONS)} selectedKey={draft.employmentStatus} onSelectionChange={(v) => { setDraft((d) => ({ ...d, employmentStatus: v })); setErrors((er) => ({ ...er, employmentStatus: undefined })); }} errorMessage={errors.employmentStatus} isRequired />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                 <AppTextField name="employerName" label="Employer Name" placeholder="Organisation or farm name" value={draft.employerName} onChange={(v) => setDraft((d) => ({ ...d, employerName: v }))} />
                 <AppSelect name="employerType" label="Employer Type" placeholder="Select type" options={pickOptions(employerTypeOptions, EMPLOYER_TYPE_OPTIONS)} selectedKey={draft.employerType} onSelectionChange={(v) => setDraft((d) => ({ ...d, employerType: v }))} />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                 <AppTextField name="jobTitle" label="Job Title" placeholder="Position or job title" value={draft.jobTitle} onChange={(v) => setDraft((d) => ({ ...d, jobTitle: v }))} />
                 <AppSelect name="incomeRange" label="Income Range (RWF/month)" placeholder="Select range" options={pickOptions(incomeRangeOptions, INCOME_RANGE_OPTIONS)} selectedKey={draft.incomeRange} onSelectionChange={(v) => setDraft((d) => ({ ...d, incomeRange: v }))} />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                 <AppSelect name="flagshipId" label="Flagship" placeholder="Select flagship" options={flagshipOptions} selectedKey={draft.flagshipId} onSelectionChange={(v) => setDraft((d) => ({ ...d, flagshipId: v }))} />
                 <AppSelect name="cooperativeId" label="Cooperative" placeholder="Select cooperative" options={cooperativeOptions} selectedKey={draft.cooperativeId} onSelectionChange={(v) => setDraft((d) => ({ ...d, cooperativeId: v }))} />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                 <AppDate name="startDate" label="Start Date" value={draft.startDate} onChange={(v) => setDraft((d) => ({ ...d, startDate: v }))} />
                 <AppDate name="endDate" label="End Date" value={draft.endDate} onChange={(v) => setDraft((d) => ({ ...d, endDate: v }))} />
               </div>
@@ -1086,15 +1087,15 @@ function LandStep({ entries, onAdd, onRemove }: { entries: LandEntry[]; onAdd: (
             <Modal.CloseTrigger />
             <Modal.Header><Modal.Heading>Add Land Access Record</Modal.Heading></Modal.Header>
             <Modal.Body className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                 <AppSelect name="landUseType" label="Land Use Type *" placeholder="Select type" options={pickOptions(landUseTypeOptions, LAND_USE_TYPE_OPTIONS)} selectedKey={draft.landUseType} onSelectionChange={(v) => { setDraft((d) => ({ ...d, landUseType: v })); setErrors((er) => ({ ...er, landUseType: undefined })); }} errorMessage={errors.landUseType} isRequired />
                 <AppSelect name="ownershipStatus" label="Ownership Status *" placeholder="Select status" options={pickOptions(ownershipStatusOptions, OWNERSHIP_STATUS_OPTIONS)} selectedKey={draft.ownershipStatus} onSelectionChange={(v) => { setDraft((d) => ({ ...d, ownershipStatus: v })); setErrors((er) => ({ ...er, ownershipStatus: undefined })); }} errorMessage={errors.ownershipStatus} isRequired />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                 <AppTextField name="landSizeHa" label="Land Size (ha)" placeholder="e.g. 0.5" type="number" step={0.0001} value={draft.landSizeHa} onChange={(v) => setDraft((d) => ({ ...d, landSizeHa: v }))} />
                 <AppTextField name="year" label="Year" placeholder="e.g. 2024" type="number" value={draft.year} onChange={(v) => setDraft((d) => ({ ...d, year: v }))} />
               </div>
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-3">
                 <AppTextField name="province" label="Province" placeholder="Province" value={draft.province} onChange={(v) => setDraft((d) => ({ ...d, province: v }))} />
                 <AppTextField name="district" label="District" placeholder="District" value={draft.district} onChange={(v) => setDraft((d) => ({ ...d, district: v }))} />
                 <AppTextField name="sector" label="Sector" placeholder="Sector" value={draft.sector} onChange={(v) => setDraft((d) => ({ ...d, sector: v }))} />
@@ -1166,24 +1167,24 @@ function ProductionStep({ entries, onAdd, onRemove }: { entries: ProductionEntry
             <Modal.CloseTrigger />
             <Modal.Header><Modal.Heading>Add Production Record</Modal.Heading></Modal.Header>
             <Modal.Body className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                 <AppTextField name="product" label="Product *" placeholder="e.g. maize, milk" value={draft.product} onChange={(v) => { setDraft((d) => ({ ...d, product: v })); setErrors((er) => ({ ...er, product: undefined })); }} errorMessage={errors.product} isRequired />
                 <AppSelect name="valueChain" label="Value Chain" placeholder="Select value chain" options={valueChainOptions} selectedKey={draft.valueChain} onSelectionChange={(v) => setDraft((d) => ({ ...d, valueChain: v }))} />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                 <AppSelect name="season" label="Season" placeholder="Select season" options={pickOptions(seasonOptions, SEASON_OPTIONS)} selectedKey={draft.season} onSelectionChange={(v) => setDraft((d) => ({ ...d, season: v }))} />
                 <AppTextField name="year" label="Year *" placeholder="e.g. 2024" type="number" value={draft.year} onChange={(v) => { setDraft((d) => ({ ...d, year: v })); setErrors((er) => ({ ...er, year: undefined })); }} errorMessage={errors.year} isRequired />
               </div>
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-3">
                 <AppTextField name="quantityProduced" label="Qty Produced" placeholder="0" type="number" value={draft.quantityProduced} onChange={(v) => setDraft((d) => ({ ...d, quantityProduced: v }))} />
                 <AppTextField name="quantitySold" label="Qty Sold" placeholder="0" type="number" value={draft.quantitySold} onChange={(v) => setDraft((d) => ({ ...d, quantitySold: v }))} />
                 <AppSelect name="unit" label="Unit" placeholder="Unit" options={pickOptions(unitOptions, UNIT_OPTIONS)} selectedKey={draft.unit} onSelectionChange={(v) => setDraft((d) => ({ ...d, unit: v }))} />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                 <AppTextField name="revenueRwf" label="Revenue (RWF)" placeholder="0" type="number" value={draft.revenueRwf} onChange={(v) => setDraft((d) => ({ ...d, revenueRwf: v }))} />
                 <AppSelect name="marketChannel" label="Market Channel" placeholder="Select channel" options={pickOptions(marketChannelOptions, MARKET_CHANNEL_OPTIONS)} selectedKey={draft.marketChannel} onSelectionChange={(v) => setDraft((d) => ({ ...d, marketChannel: v }))} />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                 <AppSelect name="flagshipId" label="Flagship" placeholder="Select flagship" options={flagshipOptions} selectedKey={draft.flagshipId} onSelectionChange={(v) => setDraft((d) => ({ ...d, flagshipId: v }))} />
                 <AppSelect name="cooperativeId" label="Cooperative" placeholder="Select cooperative" options={cooperativeOptions} selectedKey={draft.cooperativeId} onSelectionChange={(v) => setDraft((d) => ({ ...d, cooperativeId: v }))} />
               </div>
@@ -1248,11 +1249,11 @@ function InterventionStep({ entries, onAdd, onRemove }: { entries: InterventionE
             <Modal.Header><Modal.Heading>Add Intervention</Modal.Heading></Modal.Header>
             <Modal.Body className="space-y-4">
               <AppSelect name="interventionType" label="Intervention Type *" placeholder="Select type" options={pickOptions(interventionTypeOptions, INTERVENTION_TYPE_OPTIONS)} selectedKey={draft.interventionType} onSelectionChange={(v) => { setDraft((d) => ({ ...d, interventionType: v })); setErrors((er) => ({ ...er, interventionType: undefined })); }} errorMessage={errors.interventionType} isRequired />
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                 <AppSelect name="flagshipId" label="Flagship" placeholder="Select flagship" options={flagshipOptions} selectedKey={draft.flagshipId} onSelectionChange={(v) => setDraft((d) => ({ ...d, flagshipId: v }))} />
                 <AppSelect name="cooperativeId" label="Cooperative" placeholder="Select cooperative" options={cooperativeOptions} selectedKey={draft.cooperativeId} onSelectionChange={(v) => setDraft((d) => ({ ...d, cooperativeId: v }))} />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                 <AppDate name="deliveryDate" label="Delivery Date" value={draft.deliveryDate} onChange={(v) => setDraft((d) => ({ ...d, deliveryDate: v }))} />
                 <AppTextField name="valueRwf" label="Value (RWF)" placeholder="0" type="number" value={draft.valueRwf} onChange={(v) => setDraft((d) => ({ ...d, valueRwf: v }))} />
               </div>
@@ -1319,11 +1320,11 @@ function ConstraintStep({ entries, onAdd, onRemove }: { entries: ConstraintEntry
             <Modal.Header><Modal.Heading>Add Constraint Feedback</Modal.Heading></Modal.Header>
             <Modal.Body className="space-y-4">
               <AppSelect name="flagshipId" label="Flagship *" placeholder="Select flagship" options={flagshipOptions} selectedKey={draft.flagshipId} onSelectionChange={(v) => { setDraft((d) => ({ ...d, flagshipId: v })); setErrors((er) => ({ ...er, flagshipId: undefined })); }} errorMessage={errors.flagshipId} isRequired />
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                 <AppSelect name="constraintType" label="Constraint Type *" placeholder="Select type" options={pickOptions(constraintTypeOptions, CONSTRAINT_TYPE_OPTIONS)} selectedKey={draft.constraintType} onSelectionChange={(v) => { setDraft((d) => ({ ...d, constraintType: v })); setErrors((er) => ({ ...er, constraintType: undefined })); }} errorMessage={errors.constraintType} isRequired />
                 <AppSelect name="severity" label="Severity" placeholder="Select severity" options={pickOptions(severityOptions, SEVERITY_OPTIONS)} selectedKey={draft.severity} onSelectionChange={(v) => setDraft((d) => ({ ...d, severity: v }))} />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                 <AppSelect name="cooperativeId" label="Cooperative" placeholder="Select cooperative" options={cooperativeOptions} selectedKey={draft.cooperativeId} onSelectionChange={(v) => setDraft((d) => ({ ...d, cooperativeId: v }))} />
                 <AppDate name="reportedDate" label="Reported Date" value={draft.reportedDate} onChange={(v) => setDraft((d) => ({ ...d, reportedDate: v }))} />
               </div>
@@ -1365,6 +1366,8 @@ function SuccessScreen({ onAddAnother, onBack }: { onAddAnother: () => void; onB
 
 interface AddIndividualProps {
   backPath: string;
+  /** Flagship Individuals: the person must be linked to a flagship, and Back returns there. */
+  requireFlagship?: boolean;
 }
 
 const DEFAULT_BASIC: BasicInfoFields = {
@@ -1384,7 +1387,10 @@ const DEFAULT_BASIC: BasicInfoFields = {
   longitude: "",
 };
 
-export default function AddIndividual({ backPath }: AddIndividualProps) {
+export default function AddIndividual({ backPath, requireFlagship = false }: AddIndividualProps) {
+  const steps = requireFlagship
+    ? STEPS.map((step) => (step.id === "flagship-info" ? { ...step, optional: false } : step))
+    : STEPS;
   const navigate = useNavigate();
   const {
     sexOptions,
@@ -1742,10 +1748,20 @@ export default function AddIndividual({ backPath }: AddIndividualProps) {
       const errs = validateBasicInfo(basic);
       if (Object.keys(errs).length > 0) { setBasicErrors(errs); return; }
     }
+    if (requireFlagship && currentStep === 1 && flagshipEntries.length === 0) {
+      setSubmitError("Add this person to a flagship before continuing.");
+      return;
+    }
+    setSubmitError(null);
     setCurrentStep((s) => s + 1);
   }
 
   function handleSubmit() {
+    if (requireFlagship && flagshipEntries.length === 0) {
+      setSubmitError("Add this person to a flagship.");
+      setCurrentStep(1);
+      return;
+    }
     setSubmitError(null);
     saveMutation.mutate(buildIndividualPayload());
   }
@@ -1811,7 +1827,7 @@ export default function AddIndividual({ backPath }: AddIndividualProps) {
       ) : null}
 
       <Stepper
-        steps={STEPS}
+        steps={steps}
         currentStep={currentStep}
         onBack={() => {
           if (currentStep === 0) navigate(backPath, { viewTransition: true });
@@ -1832,7 +1848,7 @@ export default function AddIndividual({ backPath }: AddIndividualProps) {
             <Form className="w-full" onSubmit={(e) => { e.preventDefault(); goNext(); }}>
               <h2 className="text-base font-semibold text-(--foreground) mb-4">Basic Information</h2>
               <Fieldset className="w-full border-none p-0">
-                <FieldGroup className="grid grid-cols-1 gap-4 md:grid-cols-2 w-full">
+                <FieldGroup className="grid w-full grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
                   <AppTextField
                     name="nationalId"
                     label="National ID"
@@ -1952,7 +1968,7 @@ export default function AddIndividual({ backPath }: AddIndividualProps) {
                   GPS Coordinates{" "}
                   <span className="text-xs font-normal text-(--muted-foreground)">(optional)</span>
                 </p>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                   <AppTextField
                     name="latitude"
                     label="Latitude"

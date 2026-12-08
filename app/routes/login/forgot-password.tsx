@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { AuthShell } from "~/components/auth/auth-shell";
 
 export function meta() {
-  return [{ title: "Forgot Password | Flagship Tracker" }];
+  return [{ title: "Forgot Password | Youth in Agribusiness Tracker" }];
 }
 
 export default function ForgotPasswordPage() {

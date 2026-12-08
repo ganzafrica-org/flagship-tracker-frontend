@@ -1,5 +1,5 @@
 import { createContext, useContext, type ReactNode } from "react";
-import { Button, Card } from "@heroui/react";
+import { Button, Card, Spinner } from "@heroui/react";
 import { IconCheck } from "@tabler/icons-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -9,6 +9,8 @@ export interface StepConfig {
   id: string;
   /** Display label shown under / next to the step number */
   label: string;
+  /** Short line under the label */
+  description?: string;
   /**
    * When true the step is considered optional — a "Skip" button is shown
    * instead of "Next" unless the user has touched at least one field on
@@ -65,23 +67,35 @@ export const useStepperContext = () => useContext(StepperContext);
 interface StepIndicatorProps {
   index: number;
   label: string;
+  description?: string;
   isCurrent: boolean;
   isCompleted: boolean;
   isLast: boolean;
   orientation: "horizontal" | "vertical";
 }
 
-function StepIndicator({ index, label, isCurrent, isCompleted, isLast, orientation }: StepIndicatorProps) {
-  const circleBase = "flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold shrink-0 transition-colors";
+function stepCircleClass(isCurrent: boolean, isCompleted: boolean) {
+  const base =
+    "relative z-10 flex size-8 shrink-0 items-center justify-center rounded-full border-2 text-xs font-semibold transition-colors";
+  if (isCompleted) return `${base} border-(--accent) bg-(--accent) text-(--accent-foreground)`;
+  if (isCurrent) {
+    return `${base} border-(--accent) bg-white text-(--accent) shadow-[0_0_0_4px_color-mix(in_oklch,var(--accent)_16%,transparent)]`;
+  }
+  return `${base} border-(--border) bg-white text-(--muted)`;
+}
 
-  const circleClass = isCompleted
-    ? `${circleBase} bg-(--accent) text-(--accent-foreground)`
-    : isCurrent
-    ? `${circleBase} bg-(--accent) text-(--accent-foreground) ring-4 ring-(--accent)/20`
-    : `${circleBase} bg-(--default) text-(--muted-foreground)`;
-
-  const labelClass = `text-xs font-medium mt-1 transition-colors ${
-    isCurrent ? "text-(--accent)" : isCompleted ? "text-(--foreground)" : "text-(--muted-foreground)"
+function StepIndicator({
+  index,
+  label,
+  description,
+  isCurrent,
+  isCompleted,
+  isLast,
+  orientation,
+}: StepIndicatorProps) {
+  const circleClass = stepCircleClass(isCurrent, isCompleted);
+  const labelClass = `text-xs leading-tight transition-colors ${
+    isCurrent || isCompleted ? "font-semibold text-(--foreground)" : "font-medium text-(--muted)"
   }`;
 
   if (orientation === "vertical") {
@@ -89,92 +103,61 @@ function StepIndicator({ index, label, isCurrent, isCompleted, isLast, orientati
       <div className="flex gap-3">
         <div className="flex flex-col items-center">
           <div className={circleClass}>
-            {isCompleted ? <IconCheck size={16} /> : index + 1}
+            {isCompleted ? <IconCheck size={15} stroke={2.5} /> : index + 1}
           </div>
-          {!isLast && <div className="w-0.5 flex-1 mt-1 bg-(--border) min-h-6" />}
+          {!isLast && (
+            <div className={`mt-1 min-h-6 w-0.5 flex-1 ${isCompleted ? "bg-(--accent)" : "bg-(--border)"}`} />
+          )}
         </div>
-        <div className={`pt-1 pb-4 ${labelClass} mt-0`}>{label}</div>
+        <div className="pb-4 pt-1.5">
+          <div className={labelClass}>{label}</div>
+          {description ? <div className="mt-0.5 text-[11px] text-(--muted)">{description}</div> : null}
+        </div>
       </div>
     );
   }
 
+  return null;
+}
+
+function HorizontalStep({
+  index,
+  label,
+  description,
+  isCurrent,
+  isCompleted,
+  isFirst,
+  isLast,
+  lineBeforeDone,
+  lineAfterDone,
+}: {
+  index: number;
+  label: string;
+  description?: string;
+  isCurrent: boolean;
+  isCompleted: boolean;
+  isFirst: boolean;
+  isLast: boolean;
+  lineBeforeDone: boolean;
+  lineAfterDone: boolean;
+}) {
+  const labelClass = `mt-2.5 px-1 text-center text-xs leading-tight ${
+    isCurrent || isCompleted ? "font-semibold text-(--foreground)" : "font-medium text-(--muted)"
+  }`;
+
   return (
-    <div className="flex flex-col items-center gap-1 shrink-0">
-      <div className={circleClass}>
-        {isCompleted ? <IconCheck size={16} /> : index + 1}
+    <div className="flex min-w-[4.5rem] flex-1 flex-col items-center">
+      <div className="flex w-full items-center">
+        <div className={`h-0.5 flex-1 ${isFirst ? "bg-transparent" : lineBeforeDone ? "bg-(--accent)" : "bg-(--border)"}`} />
+        <div className={stepCircleClass(isCurrent, isCompleted)}>
+          {isCompleted ? <IconCheck size={15} stroke={2.5} /> : index + 1}
+        </div>
+        <div className={`h-0.5 flex-1 ${isLast ? "bg-transparent" : lineAfterDone ? "bg-(--accent)" : "bg-(--border)"}`} />
       </div>
-      <span className={`${labelClass} whitespace-nowrap`}>{label}</span>
+      <p className={labelClass}>{label}</p>
+      {description ? <p className="mt-0.5 px-1 text-center text-[11px] leading-tight text-(--muted)">{description}</p> : null}
     </div>
   );
-}
-
-// ─── Connector line (horizontal) ─────────────────────────────────────────────
-
-function HorizontalConnector({ isCompleted }: { isCompleted: boolean }) {
-  return (
-    <div
-      className={`w-8 h-0.5 transition-colors self-start mt-4 shrink-0 ${
-        isCompleted ? "bg-(--accent)" : "bg-(--border)"
-      }`}
-    />
-  );
-}
-
-// ─── Ellipsis node ────────────────────────────────────────────────────────────
-
-function StepEllipsis({ isCompleted }: { isCompleted: boolean }) {
-  return (
-    <div className="flex flex-col items-center shrink-0">
-      <div className="flex items-center justify-center w-8 h-8">
-        <span className={`text-sm font-bold tracking-widest leading-none ${isCompleted ? "text-(--accent)" : "text-(--muted-foreground)"}`}>
-          ···
-        </span>
-      </div>
-      {/* spacer matches the label height so rows align */}
-      <span className="text-xs text-transparent select-none mt-1">·</span>
-    </div>
-  );
-}
-
-// ─── Build visible track items ────────────────────────────────────────────────
-
-type TrackItem =
-  | { kind: "step"; index: number }
-  | { kind: "ellipsis"; allCompleted: boolean };
-
-/**
- * When steps > 4, collapses the middle into a single ellipsis.
- * Always shows: first, (ellipsis?), currentStep-1, currentStep, currentStep+1, (ellipsis?), last.
- * Deduplicates so first/last are never shown twice.
- */
-function buildTrack(total: number, current: number): TrackItem[] {
-  if (total <= 4) {
-    return Array.from({ length: total }, (_, i) => ({ kind: "step" as const, index: i }));
-  }
-
-  const visible = new Set<number>();
-  visible.add(0);
-  visible.add(total - 1);
-  if (current - 1 >= 0) visible.add(current - 1);
-  visible.add(current);
-  if (current + 1 < total) visible.add(current + 1);
-
-  const sorted = Array.from(visible).sort((a, b) => a - b);
-  const track: TrackItem[] = [];
-
-  for (let i = 0; i < sorted.length; i++) {
-    const idx = sorted[i];
-    const prev = sorted[i - 1] ?? -1;
-
-    if (i > 0 && idx > prev + 1) {
-      // There's a gap — insert ellipsis. It's "completed" if all hidden steps are behind current.
-      track.push({ kind: "ellipsis", allCompleted: prev + 1 < current && idx <= current });
-    }
-
-    track.push({ kind: "step", index: idx });
-  }
-
-  return track;
 }
 
 // ─── Main Stepper ─────────────────────────────────────────────────────────────
@@ -217,6 +200,7 @@ export function Stepper({
                 key={step.id}
                 index={i}
                 label={step.label}
+                description={step.description}
                 isCurrent={i === currentStep}
                 isCompleted={i < currentStep}
                 isLast={i === steps.length - 1}
@@ -249,45 +233,25 @@ export function Stepper({
     );
   }
 
-  // ── Horizontal layout ──
-  const track = buildTrack(steps.length, currentStep);
-
   return (
     <StepperContext.Provider value={{ currentStep, totalSteps: steps.length }}>
       <div className={`flex flex-col gap-4 ${className}`}>
-        {/* Step track card */}
-        <Card className="px-6 py-4 flex items-center justify-center">
-          <div className="flex items-start justify-center">
-            {track.map((item, ti) => {
-              const isLast = ti === track.length - 1;
-
-              if (item.kind === "ellipsis") {
-                return (
-                  <div key={`ellipsis-${ti}`} className="flex items-start shrink-0">
-                    <HorizontalConnector isCompleted={item.allCompleted} />
-                    <StepEllipsis isCompleted={item.allCompleted} />
-                    {!isLast && <HorizontalConnector isCompleted={false} />}
-                  </div>
-                );
-              }
-
-              const i = item.index;
-              const step = steps[i];
-
-              return (
-                <div key={step.id} className="flex items-start shrink-0">
-                  <StepIndicator
-                    index={i}
-                    label={step.label}
-                    isCurrent={i === currentStep}
-                    isCompleted={i < currentStep}
-                    isLast={i === steps.length - 1}
-                    orientation="horizontal"
-                  />
-                  {!isLast && <HorizontalConnector isCompleted={i < currentStep} />}
-                </div>
-              );
-            })}
+        <Card className="overflow-x-auto px-4 py-5 sm:px-8">
+          <div className="flex w-full min-w-[36rem] items-start">
+            {steps.map((step, i) => (
+              <HorizontalStep
+                key={step.id}
+                index={i}
+                label={step.label}
+                description={step.description}
+                isCurrent={i === currentStep}
+                isCompleted={i < currentStep}
+                isFirst={i === 0}
+                isLast={i === steps.length - 1}
+                lineBeforeDone={i <= currentStep}
+                lineAfterDone={i < currentStep}
+              />
+            ))}
           </div>
         </Card>
 
@@ -375,21 +339,31 @@ function StepperActions({
             <Button
               variant="primary"
               onPress={onSubmit}
-              isDisabled={isNextDisabled}
-              isLoading={isSubmitting}
+              isDisabled={isNextDisabled || isSubmitting}
+              isPending={isSubmitting}
               className="!rounded-3xl"
             >
-              {submitLabel ?? "Submit"}
+              {({ isPending }) => (
+                <>
+                  {isPending ? <Spinner color="current" size="sm" /> : null}
+                  {isPending ? "Saving..." : (submitLabel ?? "Submit")}
+                </>
+              )}
             </Button>
             {onSaveDraft && (
               <Button
                 variant="outline"
                 onPress={onSaveDraft}
-                isDisabled={isSubmitting}
-                isLoading={isSavingDraft}
+                isDisabled={isSubmitting || isSavingDraft}
+                isPending={isSavingDraft}
                 className="!rounded-3xl"
               >
-                {saveDraftLabel ?? "Save Draft"}
+                {({ isPending }) => (
+                  <>
+                    {isPending ? <Spinner color="current" size="sm" /> : null}
+                    {isPending ? "Saving..." : (saveDraftLabel ?? "Save Draft")}
+                  </>
+                )}
               </Button>
             )}
           </>

@@ -91,7 +91,7 @@ export default function ReportActionDialog({ mode, report, onClose }: ReportActi
             <h2 className="text-xl font-bold text-(--foreground)">Help us improve!</h2>
             <p className="mt-2 text-sm text-(--muted)">
               How would you describe your experience with{" "}
-              <span className="font-semibold text-(--foreground)">Flagship Tracker</span> when using
+              <span className="font-semibold text-(--foreground)">Youth in Agribusiness Tracker</span> when using
               this report?
             </p>
             <p className="mt-1 text-xs text-(--muted) line-clamp-2">Report: {report.name}</p>
@@ -153,7 +153,7 @@ export default function ReportActionDialog({ mode, report, onClose }: ReportActi
                   onChange={(e) => setBetaConsent(e.target.checked)}
                   className="mt-0.5 size-4 shrink-0 rounded border-default-300 accent-[color:var(--accent)]"
                 />
-                <span>I&apos;d like to join Flagship Tracker early feedback.</span>
+                <span>I&apos;d like to join Youth in Agribusiness Tracker early feedback.</span>
               </label>
             </div>
 

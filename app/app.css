@@ -127,7 +127,7 @@ body {
  */
 @layer components {
   .app-input {
-    @apply w-full rounded-[4px] bg-white px-3 text-sm outline-none transition-colors;
+    @apply w-full rounded-lg bg-white px-3 text-sm outline-none transition-colors;
     color: var(--foreground);
     border: 1px solid var(--default);
 
@@ -163,6 +163,48 @@ body {
     }
   }
 
+  .field-control {
+    height: 2.25rem;
+    min-height: 2.25rem;
+    max-height: 2.25rem;
+    border-radius: 0.5rem;
+    background: #fff;
+  }
+
+  .field-control:hover,
+  .field-control[data-hovered="true"] {
+    border-color: color-mix(in oklch, var(--muted) 55%, var(--border));
+  }
+
+  .field-control:focus,
+  .field-control:focus-visible,
+  .field-control[data-focus="true"],
+  .field-control[data-focus-visible="true"],
+  .field-control[data-focus-within="true"] {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) 18%, transparent);
+  }
+
+  .field-control[data-disabled="true"],
+  .field-control:disabled {
+    cursor: not-allowed;
+    background: var(--default);
+    opacity: 0.7;
+  }
+
+  .field-control--area {
+    height: auto;
+    max-height: none;
+    min-height: 6rem;
+    resize: vertical;
+  }
+
+  .field-control--chips {
+    height: auto;
+    max-height: none;
+    min-height: 2.25rem;
+  }
+
   .app-input--success {
     border-color: oklch(65% 0.17 155);
 
@@ -171,6 +213,19 @@ body {
       border-color: oklch(55% 0.17 155);
     }
   }
+}
+
+/* Sit outside the layer so HeroUI's own radius does not flatten these fields. */
+.field-control,
+.app-input {
+  border-radius: 0.5rem;
+}
+
+.field-control.field-control--area,
+.field-control.field-control--chips {
+  height: auto;
+  max-height: none;
+  border-radius: 0.5rem;
 }
 
 /*

@@ -69,8 +69,8 @@ export default function Navbar({ onMenuToggle, userName, onLogout }: NavbarProps
           >
             <IconMenu2 size={22} />
           </button>
-          <span className="font-bold text-base tracking-tight select-none">
-            Flagship Tracker
+          <span className="font-bold text-sm leading-tight tracking-tight select-none sm:text-base">
+            Youth in Agribusiness Tracker
           </span>
         </div>
 

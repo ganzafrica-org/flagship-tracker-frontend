@@ -7,7 +7,7 @@ import { AuthShell } from "~/components/auth/auth-shell";
 import { resetPassword, changePassword, getStoredUser, storeUser, getRoleHomePath, AuthError } from "~/lib/auth";
 
 export function meta() {
-  return [{ title: "Set New Password | Flagship Tracker" }];
+  return [{ title: "Set New Password | Youth in Agribusiness Tracker" }];
 }
 
 type Flow = "reset" | "first-login";

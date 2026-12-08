@@ -28,6 +28,10 @@ export default [
     route("admin/funders/types",      "routes/admin/funders/types.tsx"),
     route("admin/cooperatives",       "routes/admin/cooperatives/index.tsx"),
     route("admin/cooperatives/add",   "routes/admin/cooperatives/add.tsx"),
+    route("admin/commitments", "routes/admin/commitments.tsx", { id: "admin-commitments" }),
+    route("admin/commitments/*", "routes/admin/commitments.tsx", { id: "admin-commitments-rest" }),
+    route("admin/policy", "routes/admin/policy.tsx", { id: "admin-policy" }),
+    route("admin/policy/*", "routes/admin/policy.tsx", { id: "admin-policy-rest" }),
     // Removed pages: redirect old URLs
     route("admin/value-chains/*", "routes/admin/removed-page-redirect.tsx", { id: "admin-removed-value-chains" }),
     route("admin/kpis/*", "routes/admin/removed-page-redirect.tsx", { id: "admin-removed-kpis" }),
@@ -38,6 +42,8 @@ export default [
   layout("routes/me/layout.tsx", [
     route("me/dashboard",             "routes/me/dashboard/index.tsx"),
     route("me/flagship/individuals",  "routes/me/flagship/individuals.tsx"),
+    route("me/flagship/individuals/add", "routes/me/flagship/individuals/add.tsx"),
+    route("me/flagship/individuals/update", "routes/me/flagship/individuals/update.tsx"),
     route("me/youth/dashboard",       "routes/me/youth/dashboard.tsx"),
     route("me/flagships",             "routes/me/flagships/index.tsx"),
     route("me/flagships/add-flagship", "routes/me/flagships/add-flagship.tsx"),
@@ -55,6 +61,10 @@ export default [
     route("me/funders",            "routes/me/funders/index.tsx"),
     route("me/funders/add",        "routes/me/funders/add.tsx"),
     route("me/funders/types",      "routes/me/funders/types.tsx"),
+    route("me/commitments", "routes/me/commitments.tsx", { id: "me-commitments" }),
+    route("me/commitments/*", "routes/me/commitments.tsx", { id: "me-commitments-rest" }),
+    route("me/policy", "routes/me/policy.tsx", { id: "me-policy" }),
+    route("me/policy/*", "routes/me/policy.tsx", { id: "me-policy-rest" }),
   ]),
 
   // Senior Officials
@@ -73,6 +83,10 @@ export default [
     route("senior/agencies/*", "routes/senior/removed-page-redirect.tsx", { id: "senior-removed-agencies" }),
     route("senior/funders",          "routes/senior/funders/index.tsx"),
     route("senior/funders/add",      "routes/senior/funders/add.tsx"),
+    route("senior/commitments", "routes/senior/commitments.tsx", { id: "senior-commitments" }),
+    route("senior/commitments/*", "routes/senior/commitments.tsx", { id: "senior-commitments-rest" }),
+    route("senior/policy", "routes/senior/policy.tsx", { id: "senior-policy" }),
+    route("senior/policy/*", "routes/senior/policy.tsx", { id: "senior-policy-rest" }),
   ])
 
 ] satisfies RouteConfig;

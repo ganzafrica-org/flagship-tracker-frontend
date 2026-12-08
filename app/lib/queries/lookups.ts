@@ -321,7 +321,9 @@ export function useFlagshipFormLookups(selectedCluster: string) {
 
   const valueChainOptions = useMemo((): AppSelectOption[] => {
     const chains = selectedCluster
-      ? allValueChains.filter((row) => row.cluster === selectedCluster)
+      ? allValueChains.filter((row) =>
+          !row.cluster || row.cluster.localeCompare(selectedCluster, undefined, { sensitivity: "accent" }) === 0,
+        )
       : allValueChains;
     return chains.map((row) => ({ value: row.valueChain, label: row.valueChain }));
   }, [allValueChains, selectedCluster]);
