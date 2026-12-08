@@ -28,6 +28,10 @@ export default [
     route("admin/funders/types",      "routes/admin/funders/types.tsx"),
     route("admin/cooperatives",       "routes/admin/cooperatives/index.tsx"),
     route("admin/cooperatives/add",   "routes/admin/cooperatives/add.tsx"),
+    route("admin/commitments", "routes/admin/commitments.tsx", { id: "admin-commitments" }),
+    route("admin/commitments/*", "routes/admin/commitments.tsx", { id: "admin-commitments-rest" }),
+    route("admin/policy", "routes/admin/policy.tsx", { id: "admin-policy" }),
+    route("admin/policy/*", "routes/admin/policy.tsx", { id: "admin-policy-rest" }),
     // Removed pages: redirect old URLs
     route("admin/value-chains/*", "routes/admin/removed-page-redirect.tsx", { id: "admin-removed-value-chains" }),
     route("admin/kpis/*", "routes/admin/removed-page-redirect.tsx", { id: "admin-removed-kpis" }),

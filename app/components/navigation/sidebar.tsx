@@ -117,6 +117,18 @@ const SIDEBAR_ITEMS: Record<UserRole, SidebarItem[]> = {
       icon: <IconIdBadge2 size={20} />,
       children: youthModule("/admin"),
     },
+    {
+      id: "commitments",
+      label: "Commitments (YouthFAST) Tracker",
+      icon: <IconTarget size={20} />,
+      children: commitmentsModule("/admin"),
+    },
+    {
+      id: "policy",
+      label: "Policy Implementation Tracker",
+      icon: <IconScale size={20} />,
+      children: policyModule("/admin"),
+    },
   ],
   senior: [
     {
