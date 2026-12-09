@@ -68,7 +68,7 @@ export default function FlagshipSummaryModal({
       <Card className="w-full max-w-[80%] rounded-2xl border border-white/10 bg-[#1f2226] text-white shadow-2xl">
         <div className="flex items-start justify-between gap-4 border-b border-white/10 px-4 py-3 md:px-5">
           <div>
-            <Chip size="sm" variant="flat" className="h-6 rounded-md bg-[color:var(--accent)]/25 px-2 text-xs text-white">
+            <Chip size="sm" variant="soft" className="h-6 rounded-md bg-[color:var(--accent)]/25 px-2 text-xs text-white">
               Flagship Project
             </Chip>
             <h2 className="mt-2 text-md font-bold leading-tight md:text-lg">{intro.displayTitle}</h2>
@@ -163,7 +163,7 @@ export default function FlagshipSummaryModal({
                 <Chip
                   key={value}
                   size="sm"
-                  variant="flat"
+                  variant="soft"
                   className="rounded-full border px-2 text-xs"
                   style={{
                     borderColor: index === 0 ? "#f97316" : index === 1 ? "#84cc16" : "#f59e0b",

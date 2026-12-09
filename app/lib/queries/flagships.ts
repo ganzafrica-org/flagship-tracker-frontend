@@ -6,7 +6,7 @@ import { ApiError, api } from "../api";
 import { getAccessToken } from "../auth";
 import { queryClient } from "../query-client";
 import type { FlagshipSummaryRow } from "./visualizations";
-import { pickTarget, type TargetScope } from "../target-scope";
+import { pickTarget } from "../target-scope";
 
 export type FlagshipStatus = "planning" | "active" | "suspended" | "closed";
 
@@ -262,9 +262,8 @@ export function mapFlagshipToListItem(
 export function applySummaryRow(
   item: FlagshipListItem,
   row: FlagshipSummaryRow,
-  scope: TargetScope = "2026",
 ): FlagshipListItem {
-  const target = pickTarget(scope, row.jobsTarget2026, row.jobsTargetProgramme);
+  const target = pickTarget(row.jobsTarget2026, row.jobsTargetProgramme);
   const jobsCreated = row.jobsCreatedActual == null ? item.jobsCreated : Math.round(row.jobsCreatedActual);
   const pct = target == null || target <= 0 ? null : Math.round((jobsCreated / target) * 100);
 
@@ -377,7 +376,7 @@ export const flagshipDetailQueryOptions = (id: number) =>
   });
 
 export const flagshipQueryOptions = (id: number) =>
-  queryOptions({
+  queryOptions<Flagship>({
     queryKey: ["flagships", id],
     queryFn: async ({ signal }) => mapDetailToFlagship(await fetchFlagshipDetail(id, signal)),
     enabled: Number.isFinite(id) && id > 0,
@@ -417,19 +416,17 @@ export function mapFlagshipCard(
   detail: FlagshipDetailResponse,
   index: number,
   row: FlagshipSummaryRow | undefined,
-  scope: TargetScope = "2026",
 ): FlagshipListItem {
   const base = mapFlagshipToListItem(detail, index);
-  return row ? applySummaryRow(base, row, scope) : base;
+  return row ? applySummaryRow(base, row) : base;
 }
 
 export function buildFlagshipTableRows(
   flagships: FlagshipDetailResponse[],
   summaryById: Map<number, FlagshipSummaryRow> = new Map(),
-  scope: TargetScope = "2026",
 ): FlagshipTableRow[] {
   return flagships.map((item, index) => {
-    const card = mapFlagshipCard(item, index, summaryById.get(item.flagshipId), scope);
+    const card = mapFlagshipCard(item, index, summaryById.get(item.flagshipId));
     return {
       id: index + 1,
       flagshipId: card.id,

@@ -1,4 +1,4 @@
-import { useMemo, useState, Suspense, lazy } from "react";
+import { useMemo, Suspense, lazy } from "react";
 import { Link, useNavigate } from "react-router";
 import { Card, Skeleton } from "@heroui/react";
 import { useQuery } from "@tanstack/react-query";
@@ -22,8 +22,6 @@ import {
 
 import { FlagshipStatusBadge } from "~/components/pages/flagships/flagships-list";
 import { PageTitleCard } from "~/components/page-title-card";
-import { TargetScopeFilter } from "~/components/target-scope-filter";
-import { readTargetScope, withTargetScope, writeTargetScope, type TargetScope } from "~/lib/target-scope";
 import { StatCard } from "~/components/stat-card";
 import { StatCardSkeleton, ChartSkeleton } from "~/components/app-skeleton";
 import {
@@ -60,11 +58,9 @@ function EmptyChart({ height = 280 }: { height?: number }) {
 function FlagshipStatusTable({
   flagships,
   flagshipBase,
-  targetScope,
 }: {
   flagships: FlagshipSummaryRow[];
   flagshipBase: string;
-  targetScope: TargetScope;
 }) {
   const navigate = useNavigate();
 
@@ -89,7 +85,7 @@ function FlagshipStatusTable({
         </thead>
         <tbody>
           {flagships.map((flagship, index) => {
-            const detailsPath = withTargetScope(`${flagshipBase}/flagships/${flagship.flagshipId}`, targetScope);
+            const detailsPath = `${flagshipBase}/flagships/${flagship.flagshipId}`;
             const name = flagship.flagshipCode
               ? `${flagship.flagshipName}(${flagship.flagshipCode})`
               : flagship.flagshipName;
@@ -134,7 +130,6 @@ function FlagshipStatusTable({
 // ---------------------------------------------------------------------------
 
 export default function SeniorDashboard({ flagshipBase = "/senior" }: { flagshipBase?: string }) {
-  const [targetScope, setTargetScope] = useState<TargetScope>(() => readTargetScope());
   // Two independent aggregate queries, fetched in parallel; each section renders as soon as its own
   // data arrives (nothing here downloads a full list).
   const vizQuery = useQuery(seniorDashboardQueryOptions());
@@ -169,18 +164,7 @@ export default function SeniorDashboard({ flagshipBase = "/senior" }: { flagship
   return (
     <div className="space-y-6 w-full min-w-0">
       {/* Page title — no action */}
-      <PageTitleCard
-        title="Dashboard Overview"
-        actionSlot={
-          <TargetScopeFilter
-            value={targetScope}
-            onChange={(next) => {
-              writeTargetScope(next);
-              setTargetScope(next);
-            }}
-          />
-        }
-      />
+      <PageTitleCard title="Dashboard Overview" />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {vizLoading ? <StatCardSkeleton compact /> : (
@@ -303,7 +287,7 @@ export default function SeniorDashboard({ flagshipBase = "/senior" }: { flagship
           ) : statusQuery.data.length === 0 ? (
             <p className="py-8 text-center text-sm text-(--muted)">No flagships yet.</p>
           ) : (
-            <FlagshipStatusTable flagships={statusQuery.data} flagshipBase={flagshipBase} targetScope={targetScope} />
+            <FlagshipStatusTable flagships={statusQuery.data} flagshipBase={flagshipBase} />
           )}
         </Card.Content>
       </Card>

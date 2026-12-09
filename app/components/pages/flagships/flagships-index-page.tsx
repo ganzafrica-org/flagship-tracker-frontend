@@ -16,8 +16,6 @@ import { importFlagshipsFromSheet } from "~/lib/entity-imports";
 import { CardGridSkeleton } from "~/components/app-skeleton";
 import TableComponent from "~/components/table-component";
 import DraftsTabContent from "~/components/offline-drafts/drafts-tab-content";
-import { TargetScopeFilter } from "~/components/target-scope-filter";
-import { readTargetScope, withTargetScope, writeTargetScope, type TargetScope } from "~/lib/target-scope";
 import { ApiError } from "~/lib/api";
 import { formatApiErrorMessage } from "~/lib/api-errors";
 import { flagshipSummaryQueryOptions } from "~/lib/queries/visualizations";
@@ -68,7 +66,6 @@ export default function FlagshipsIndexPage({
   const [activeTab, setActiveTab] = useState<FlagshipViewTab>("all");
   const tabItems = FLAGSHIP_STATUS_TAB_ITEMS;
   const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
-  const [targetScope, setTargetScope] = useState<TargetScope>(() => readTargetScope());
   const [listError, setListError] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<{ flagshipId: number; projectName: string } | null>(null);
 
@@ -104,21 +101,16 @@ export default function FlagshipsIndexPage({
   const flagshipCards: FlagshipCardItem[] = useMemo(
     () =>
       filteredFlagships.map((item, index) => ({
-        ...mapFlagshipCard(item, index, summaryById.get(item.flagshipId), targetScope),
+        ...mapFlagshipCard(item, index, summaryById.get(item.flagshipId)),
         icon: <IconHomeFilled size={18} />,
       })),
-    [filteredFlagships, summaryById, targetScope],
+    [filteredFlagships, summaryById],
   );
 
   const flagshipRows = useMemo(
-    () => buildFlagshipTableRows(filteredFlagships, summaryById, targetScope),
-    [filteredFlagships, summaryById, targetScope],
+    () => buildFlagshipTableRows(filteredFlagships, summaryById),
+    [filteredFlagships, summaryById],
   );
-
-  function changeTargetScope(next: TargetScope) {
-    writeTargetScope(next);
-    setTargetScope(next);
-  }
 
   function handleDelete(row: { flagshipId: number; projectName: string }) {
     setListError(null);
@@ -128,7 +120,7 @@ export default function FlagshipsIndexPage({
   const tableActions = (row: { id: number; flagshipId: number; projectName: string }) => [
     {
       label: "View Details",
-      onClick: () => navigate(withTargetScope(`${basePath}/${row.flagshipId}`, targetScope), { viewTransition: true }),
+      onClick: () => navigate(`${basePath}/${row.flagshipId}`, { viewTransition: true }),
     },
     ...(addFlagshipPath
       ? [
@@ -189,7 +181,6 @@ export default function FlagshipsIndexPage({
         endSlot={
           activeTab === "draft" ? null : (
           <div className="flex items-center gap-2">
-            <TargetScopeFilter value={targetScope} onChange={changeTargetScope} />
           <Button
             isIconOnly
             variant={viewMode === "table" ? "primary" : "outline"}
@@ -223,7 +214,7 @@ export default function FlagshipsIndexPage({
           onPrefetch={(item) => {
             void queryClient.prefetchQuery(flagshipQueryOptions(item.id));
           }}
-          onViewMore={(item) => navigate(withTargetScope(`${basePath}/${item.id}`, targetScope), { viewTransition: true })}
+          onViewMore={(item) => navigate(`${basePath}/${item.id}`, { viewTransition: true })}
         />
         )
       ) : (
