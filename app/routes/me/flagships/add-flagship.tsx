@@ -53,6 +53,7 @@ import {
 
 interface PendingKpi extends CreateFlagshipKpiRequest {
   displayLabel: string;
+  kpiId?: number;
 }
 
 interface PendingInvestment extends CreateFlagshipInvestmentRequest {

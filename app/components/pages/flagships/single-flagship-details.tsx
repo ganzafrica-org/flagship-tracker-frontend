@@ -23,9 +23,7 @@ import { type Flagship, type FlagshipKpi, type FundingContribution } from "~/lib
 import type { FlagshipReportContent } from "~/components/pages/reports/report-download-utils";
 import { useQuery } from "@tanstack/react-query";
 import { flagshipDashboardQueryOptions } from "~/lib/queries/visualizations";
-import { TargetScopeFilter } from "~/components/target-scope-filter";
-import { pickTarget, readTargetScope, targetScopeFromSearch, type TargetScope } from "~/lib/target-scope";
-import { useSearchParams } from "react-router";
+import { pickTarget } from "~/lib/target-scope";
 
 const CHART = {
   accent: "var(--accent)",
@@ -172,13 +170,6 @@ export function SingleFlagshipDetails({
   onViewSummaryPress,
   onUpdatePress,
 }: SingleFlagshipDetailsProps) {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const targetScope: TargetScope = targetScopeFromSearch(searchParams.get("target")) ?? readTargetScope();
-  function setTargetScope(next: TargetScope) {
-    const params = new URLSearchParams(searchParams);
-    params.set("target", next);
-    setSearchParams(params, { replace: true });
-  }
   const { data: viz } = useQuery({
     ...flagshipDashboardQueryOptions(flagship?.id ?? 0),
     enabled: Boolean(flagship?.id),
@@ -270,7 +261,7 @@ export function SingleFlagshipDetails({
   );
   const latestJobs = jobsByYear[jobsByYear.length - 1];
   const jobsActual = jobsFromView?.actualValue ?? flagship?.jobsCreated ?? latestJobs?.actual ?? 0;
-  const jobsTarget = pickTarget(targetScope, jobsFromView?.target2026, jobsFromView?.targetProgramme);
+  const jobsTarget = pickTarget(jobsFromView?.target2026, jobsFromView?.targetProgramme);
 
   const genderJobs = useMemo(() => {
     const maleFromView = flagship?.jobsCreatedMale;
@@ -380,7 +371,7 @@ export function SingleFlagshipDetails({
       .sort((a, b) => Number(isRevenueKpi(b)) - Number(isRevenueKpi(a)) || a.indicatorName.localeCompare(b.indicatorName))
       .map((kpi) => {
         const formatted = formatKpiStat(kpi.actualValue ?? 0, kpi.indicatorValueType);
-        const targetValue = pickTarget(targetScope, kpi.target2026, kpi.targetProgramme);
+        const targetValue = pickTarget(kpi.target2026, kpi.targetProgramme);
         const target = targetValue != null && targetValue > 0
           ? formatKpiStat(targetValue, kpi.indicatorValueType)
           : null;
@@ -405,7 +396,6 @@ export function SingleFlagshipDetails({
         title={flagship?.name?.trim() || "Flagship"}
         actionSlot={
           <div className="flex flex-wrap items-center justify-end gap-3">
-            <TargetScopeFilter value={targetScope} onChange={setTargetScope} />
             {onUpdatePress ? (
               <Button
                 variant="outline"
@@ -491,7 +481,7 @@ export function SingleFlagshipDetails({
                         Progress note
                       </h3>
                       <p className="mt-1 text-sm leading-relaxed text-(--foreground)">{entry.note}</p>
-                    </div>
+            </div>
                   ) : null}
                   {entry.action ? (
                     <div>
@@ -499,7 +489,7 @@ export function SingleFlagshipDetails({
                       <p className="mt-1 text-sm leading-relaxed text-(--foreground)">{entry.action}</p>
                     </div>
                   ) : null}
-                </div>
+                  </div>
               ))
             )}
           </Card.Content>
@@ -535,9 +525,9 @@ export function SingleFlagshipDetails({
           <>
             <ChartSkeleton height="h-52" />
             <ChartSkeleton height="h-52" />
-          </>
-        ) : (
-        <>
+                  </>
+                ) : (
+                  <>
         <Card className="flex h-full min-h-[220px] flex-col">
           <Card.Header className="flex-col items-start gap-0.5">
             <Card.Title>Jobs for youth: progress vs target</Card.Title>

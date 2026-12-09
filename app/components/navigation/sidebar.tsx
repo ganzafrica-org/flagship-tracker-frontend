@@ -161,10 +161,7 @@ const SIDEBAR_ITEMS: Record<UserRole, SidebarItem[]> = {
       id: "flagship",
       label: "Flagship Implementation Tracker",
       icon: <IconFlag size={20} />,
-      children: flagshipModule("/me", {
-        dashboard: "/me/dashboard",
-        extra: [{ id: "add-flagship", label: "Add Flagship", href: "/me/flagships/add-flagship" }],
-      }),
+      children: flagshipModule("/me", { dashboard: "/me/dashboard" }),
     },
     {
       id: "youth-profiles",

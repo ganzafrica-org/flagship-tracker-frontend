@@ -1,5 +1,5 @@
-import { createElement, useSyncExternalStore } from "react";
-import { pdf } from "@react-pdf/renderer";
+import { createElement, useSyncExternalStore, type ReactElement } from "react";
+import { pdf, type DocumentProps } from "@react-pdf/renderer";
 
 import { ReportPDF } from "~/components/pdf-format/pdf-service";
 import type { FlagshipReportContent, ReportDownloadRow } from "~/components/pages/reports/report-download-utils";
@@ -91,7 +91,7 @@ export async function generateFlagshipReport(content: FlagshipReportContent) {
 }
 
 export async function downloadReportPdf(report: ReportDownloadRow) {
-  const blob = await pdf(createElement(ReportPDF, { report })).toBlob();
+  const blob = await pdf(createElement(ReportPDF, { report }) as ReactElement<DocumentProps>).toBlob();
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   const safeName = report.name.replace(/[^\w-]+/g, "_") || "flagship-report";

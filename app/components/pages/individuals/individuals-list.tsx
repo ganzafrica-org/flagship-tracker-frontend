@@ -513,11 +513,18 @@ export default function IndividualsList({
     };
   }, [useListCounts, viz, filteredIndividuals]);
 
-  // Female jobs card comes from mv_flagship_summary (flagship-level, no location breakdown), so
-  // only the Flagship filter applies; Province / District / Youth Status do not. Nulls count as 0.
+  // Female jobs follow the people actually linked to a flagship. With nobody in a flagship the card is 0,
+  // even if a flagship KPI still holds an old jobs figure.
   const { data: summaryRows } = useQuery({ ...flagshipSummaryQueryOptions, enabled: !empty && overviewOnly });
   const jobs = useMemo(() => {
-    if (empty) return { female: 0, scope: "across all flagships" };
+    const scope = selectedFlagship === "all" ? "across all flagships" : `in ${selectedFlagship}`;
+    if (empty || kpis.inFlagships === 0) return { female: 0, scope };
+    if (useListCounts) {
+      const female = filteredIndividuals.filter(
+        (ind) => (ind.flagshipNames?.length ?? 0) > 0 && ind.sex === "Female",
+      ).length;
+      return { female, scope };
+    }
     if (!summaryRows) return null;
     const rows =
       selectedFlagship === "all" ? summaryRows : summaryRows.filter((f) => f.flagshipName === selectedFlagship);
@@ -525,7 +532,7 @@ export default function IndividualsList({
       female: Math.round(rows.reduce((sum, f) => sum + (f.jobsCreatedFemale ?? 0), 0)),
       scope: selectedFlagship === "all" ? "across all flagships" : `in ${rows[0]?.flagshipCode ?? selectedFlagship}`,
     };
-  }, [empty, summaryRows, selectedFlagship]);
+  }, [empty, kpis.inFlagships, useListCounts, filteredIndividuals, summaryRows, selectedFlagship]);
 
   const sexData = useMemo(() => {
     const rows = useListCounts

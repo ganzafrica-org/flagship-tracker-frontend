@@ -1,7 +1,6 @@
-import type { Route } from "./+types/update";
 import AddIndividual from "~/components/pages/individuals/add-individual";
 
-export function meta({}: Route.MetaArgs) {
+export function meta() {
   return [{ title: "Update Individual | Flagship" }];
 }
 

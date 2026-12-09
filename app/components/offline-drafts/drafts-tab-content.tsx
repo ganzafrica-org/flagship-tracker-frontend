@@ -145,7 +145,7 @@ export default function DraftsTabContent({ entityType, editPath, groupType }: Dr
                 size="sm"
                 variant="primary"
                 className="flex-1 !rounded-full"
-                isLoading={isSubmitting}
+                isPending={isSubmitting}
                 isDisabled={isSubmitting}
                 onPress={() => handleSubmitDraft(draft)}
               >
