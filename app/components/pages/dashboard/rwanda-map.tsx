@@ -44,20 +44,24 @@ export default function RwandaMap({ locations }: RwandaMapProps) {
   const mapRef = useRef<unknown>(null);
 
   useEffect(() => {
-    if (!containerRef.current || mapRef.current) return;
-
+    let cancelled = false;
     let map: import("leaflet").Map | null = null;
 
     async function initMap() {
       const L = (await import("leaflet")).default;
       await import("leaflet/dist/leaflet.css");
-      if (!containerRef.current) return;
+      if (cancelled || !containerRef.current) return;
 
       map = L.map(containerRef.current, {
         center: [-1.9403, 29.8739],
         zoom: 8,
         scrollWheelZoom: false,
       });
+      if (cancelled) {
+        map.remove();
+        map = null;
+        return;
+      }
 
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors",
@@ -83,10 +87,9 @@ export default function RwandaMap({ locations }: RwandaMapProps) {
     initMap();
 
     return () => {
-      if (map) {
-        map.remove();
-        mapRef.current = null;
-      }
+      cancelled = true;
+      map?.remove();
+      mapRef.current = null;
     };
   }, [locations]);
 
